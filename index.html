@@ -990,6 +990,15 @@
   </div>
 </div>
 
+<!-- (v138) BANCO DE HORAS: saldo do RH + o que a escala soma -->
+<div class="modal-overlay" id="modal-plantao-banco-overlay">
+  <div class="modal-box">
+    <button class="modal-close" id="btn-close-plantao-banco">✕</button>
+    <div class="modal-title">⏱ Banco de horas</div>
+    <div id="plantao-banco-conteudo"></div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modal-plantao-config-overlay">
   <div class="modal-box">
     <button class="modal-close" id="btn-close-plantao-config">✕</button>
@@ -1400,7 +1409,7 @@
   // Versão do app. É a MESMA string usada no cache offline e a que aparece
   // no cabeçalho - assim os dois nunca mais se desencontram (foi o que
   // aconteceu com o antigo "v6", que era texto fixo no HTML).
-  var APP_CACHE_NAME = 'registro-irrigacao-v137';
+  var APP_CACHE_NAME = 'registro-irrigacao-v138';
   (function () {
     var m = /-(v\d+)$/.exec(APP_CACHE_NAME);
     var el = document.getElementById("app-versao");
@@ -3438,13 +3447,14 @@
       // Só conta como "conexão ok" quando a resposta veio do SERVIDOR
       // (a primeira costuma vir do cache do celular).
       if (!snapshot.metadata.fromCache) listenerVoltou_("Plantão (padrão)");
-      var novos = [], cores = null, ordemNova = null, feriadosTexto;
+      var novos = [], cores = null, ordemNova = null, feriadosTexto, bancoRH = null;
       snapshot.forEach(function (doc) {
         var d = doc.data();
         if (doc.id === ID_CORES_PLANTAO) {   // não é pessoa: são as cores, a ordem e (v137) os feriados de Barra
           cores = (d && d.cores) || {};
           ordemNova = (d && Array.isArray(d.ordemPessoas)) ? d.ordemPessoas : [];
           feriadosTexto = d ? d.feriadosMunicipais : undefined;
+          bancoRH = (d && d.bancoHoras) || {};
           return;
         }
         novos.push({ id: doc.id, pessoa: d.pessoa, alterna: !!d.alterna, semanaA: d.semanaA || {}, semanaB: d.semanaB || {},
@@ -3457,6 +3467,7 @@
       if (cores) Object.keys(cores).forEach(function (n) { if (cores[n]) coresEscolhidasPlantao_[n] = String(cores[n]); });
       ordemEscolhidaPlantao_ = (ordemNova || []).filter(function (n, i, arr) { return typeof n === "string" && n && arr.indexOf(n) === i; });
       definirFeriadosMunicipais_(feriadosTexto);
+      definirBancoRH_(bancoRH);
       try { if (document.getElementById("tab-plantao").classList.contains("active") && !algumModalAberto_()) renderPlantao(); } catch (e) {}
     }, function (err) { plantaoPadroesListenerAtivo = false; falhaListener_("Plantão (padrão)", "escala_plantao_padrao", err, iniciarListenerPlantaoPadroes_, function () { return plantaoPadroesListenerAtivo; }); });
   }
@@ -3775,6 +3786,123 @@
   function descricaoTurnos_(turnos) {
     var t = (turnos || []).filter(Boolean);
     return t.length ? rotuloTurno_(turnos) : "";
+  }
+
+  // ================= (v138) BANCO DE HORAS NA ESCALA =================
+  // Jornada: 8h24 por dia de segunda a sexta = 42h por semana. Cada dia da
+  // escala soma (horas marcadas - jornada do dia):
+  //   - dia de trabalho: horas dos turnos (o de 18:00 às 06:00 passa da
+  //     meia-noite e conta 12h) menos 8h24 (sábado e domingo: menos 0);
+  //   - folga em dia útil: -8h24 (é a folga "gastando" o banco);
+  //   - feriado (nacional, da Bahia ou de Barra) não cobra jornada: quem
+  //     trabalha ganha as horas inteiras; ponto facultativo é dia normal;
+  //   - férias/afastamento, dia sem horário ("—") e "saiu" não contam.
+  // O saldo parte do último saldo que o RH mandou (a cada 15 dias): o
+  // valor do RH já vale até aquele dia, e o app soma da escala dali pra
+  // frente. Fica no Firebase, no documento das cores da escala:
+  //   bancoHoras: { "Alex": [{ data: "AAAA-MM-DD", min: 150 }], ... }
+  var JORNADA_DIA_MIN = 8 * 60 + 24;  // 8h24
+  var bancoRH_ = {};                  // pessoa -> [{data, min}] em ordem de data
+  function definirBancoRH_(mapa) {
+    var novo = {};
+    Object.keys(mapa || {}).forEach(function (n) {
+      var lista = Array.isArray(mapa[n]) ? mapa[n] : [];
+      lista = lista.filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(x.data) && typeof x.min === "number" && isFinite(x.min); })
+        .map(function (x) { return { data: x.data, min: Math.round(x.min) }; })
+        .sort(function (a, b) { return a.data < b.data ? -1 : (a.data > b.data ? 1 : 0); });
+      if (lista.length) novo[n] = lista;
+    });
+    bancoRH_ = novo;
+  }
+  function hhmmParaMin_(t) {
+    var m = String(t || "").match(/^(\d{1,2}):(\d{2})/);
+    return m ? (+m[1]) * 60 + (+m[2]) : null;
+  }
+  // minutos de trabalho dos turnos [ini1, fim1, ini2, fim2]
+  function minutosTurnos_(turnos) {
+    var total = 0;
+    for (var i = 0; i + 1 < 4; i += 2) {
+      var a = hhmmParaMin_((turnos || [])[i]), b = hhmmParaMin_((turnos || [])[i + 1]);
+      if (a === null || b === null) continue;
+      var d = b - a;
+      if (d <= 0) d += 24 * 60;   // passa da meia-noite
+      total += d;
+    }
+    return total;
+  }
+  // jornada que o dia cobra: 8h24 de segunda a sexta, 0 no fim de semana e em feriado
+  function jornadaDoDia_(dataStr) {
+    var p = dataStr.split("-"), dow = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay();
+    if (dow === 0 || dow === 6) return 0;
+    var fer = resumoFeriadoDia_(dataStr);
+    if (fer && !fer.facultativo) return 0;
+    return JORNADA_DIA_MIN;
+  }
+  // quanto o dia mexe no banco (null = dia que não conta)
+  function bancoDoDia_(pessoa, dataStr) {
+    var cel = getCelulaPlantao_(pessoa, dataStr);
+    if (cel.tipo === "horarios" && cel.turnos && cel.turnos[0]) {
+      var trab = minutosTurnos_(cel.turnos);
+      return { trab: trab, jornada: jornadaDoDia_(dataStr), saldo: trab - jornadaDoDia_(dataStr) };
+    }
+    if (cel.tipo === "folga") return { trab: 0, jornada: jornadaDoDia_(dataStr), saldo: -jornadaDoDia_(dataStr) };
+    return null;
+  }
+  // último saldo do RH que vale até o dia (inclusive)
+  function baseRHAte_(pessoa, dataStr) {
+    var lista = bancoRH_[pessoa] || [], base = null;
+    lista.forEach(function (x) { if (x.data <= dataStr) base = x; });
+    return base;
+  }
+  // saldo no fim do dia "ate": saldo do RH + o que a escala soma depois dele.
+  // null = a pessoa ainda não tem nenhum saldo do RH até esse dia.
+  function saldoBancoAte_(pessoa, ate) {
+    var base = baseRHAte_(pessoa, ate);
+    if (!base) return null;
+    var total = base.min, semHorario = 0;
+    var dias = diasEntre_(addDiasStr_(base.data, 1), ate);
+    dias.forEach(function (d) {
+      var b = bancoDoDia_(pessoa, d);
+      if (b) total += b.saldo;
+      else if (jornadaDoDia_(d) && getCelulaPlantao_(pessoa, d).tipo === "") semHorario++;
+    });
+    return { min: total, base: base, semHorario: semHorario };
+  }
+  // horas marcadas numa semana (pra comparar com as 42h)
+  function horasSemanaBanco_(pessoa, dias) {
+    var trab = 0, jornada = 0, conta = false;
+    dias.forEach(function (d) {
+      var b = bancoDoDia_(pessoa, d);
+      if (!b) return;
+      conta = true; trab += b.trab; jornada += b.jornada;
+    });
+    return conta ? { trab: trab, jornada: jornada } : null;
+  }
+  // 150 -> "+2:30"; -45 -> "-0:45"
+  function fmtSaldoMin_(min, semSinal) {
+    var neg = min < 0, a = Math.abs(Math.round(min));
+    var t = Math.floor(a / 60) + ":" + String(a % 60).padStart(2, "0");
+    return semSinal ? t : (neg ? "-" : "+") + t;
+  }
+  function fmtHorasMin_(min) {
+    var a = Math.round(min), h = Math.floor(a / 60), m = a % 60;
+    return h + "h" + (m ? String(m).padStart(2, "0") : "");
+  }
+  function corSaldo_(min) { return min < 0 ? "#B4442E" : (min > 0 ? "#2E6B3A" : "#4A4136"); }
+  // lê o que o RH mandou: "12:30", "+12:30", "-3:15", "12h30", "-2,5" (horas), "8"
+  function lerSaldoTexto_(txt) {
+    var t = String(txt || "").replace(/\s+/g, "").replace(/−|–/g, "-").toLowerCase();
+    if (!t) return null;
+    var neg = false;
+    if (t[0] === "-") { neg = true; t = t.slice(1); } else if (t[0] === "+") t = t.slice(1);
+    var m, min;
+    if ((m = t.match(/^(\d{1,4})[:h](\d{1,2})?(?:min|m)?$/))) {
+      if (m[2] && +m[2] > 59) return null;
+      min = (+m[1]) * 60 + (m[2] ? +m[2] : 0);
+    } else if ((m = t.match(/^(\d{1,4})(?:[.,](\d+))?h?$/))) {
+      min = Math.round(parseFloat(m[1] + "." + (m[2] || "0")) * 60);
+    } else return null;
+    return neg ? -min : min;
   }
 
   // só o padrão semanal (sem troca, férias ou exceção): o que "normalmente" teria no dia
@@ -6782,6 +6910,16 @@
     ctx.fillText("Gerado em " + fmtDate(todayStr()) + " às " + new Date().toTimeString().slice(0, 5), 24, yGerado);
     return cv;
   }
+  // (v138) na imagem do WhatsApp só vai quem tem algum dia de trabalho na
+  // semana - a grade do app continua com todo mundo.
+  function pessoasQueTrabalham_(dias) {
+    return pessoasDoBloco_(dias).filter(function (p) {
+      return dias.some(function (d) {
+        var cel = getCelulaPlantao_(p, d);
+        return cel.tipo === "horarios" && cel.turnos && cel.turnos[0];
+      });
+    });
+  }
   var imagensPlantaoProntas_ = [];
   function compartilharPlantaoImagem_() {
     if (!plantaoInicioBloco) plantaoInicioBloco = segundaDaSemana_(todayStr());
@@ -6795,7 +6933,7 @@
     imagensPlantaoProntas_ = [];
     var promessas = semanas.map(function (sem, idx) {
       var titulo = fmtDate(sem[0]).slice(0, 5) + " a " + fmtDate(sem[6]).slice(0, 5);
-      var cv = construirImagemSemanaPlantao_(sem, pessoasDoBloco_(sem), titulo);
+      var cv = construirImagemSemanaPlantao_(sem, pessoasQueTrabalham_(sem), titulo);
       return new Promise(function (resolve) {
         cv.toBlob(function (blob) {
           var nome = "escala_plantao_" + sem[0] + "_a_" + sem[6] + ".png";
@@ -6949,7 +7087,10 @@
           (fer.facultativo ? 'Ponto facultativo' : '🎉 Feriado') + '<br><span style="font-weight:600;">' + escapeHtml(fer.nome) + '</span></span>' : '') +
         (cobertura[i].falta ? '<br><span style="color:#8A2E2E;">⚠ falta</span>' : '') + '</th>';
     });
+    // (v138) banco de horas de cada um
+    html += '<th style="background:#DCE8D5;padding:5px 6px;text-align:center;min-width:96px;vertical-align:top;border-left:3px solid #4C6B2F;">⏱ Banco<br><span style="font-weight:400;font-size:9.5px;">42h/semana</span></th>';
     html += '</tr>';
+    var hojeBanco = todayStr();
 
     pessoas.forEach(function (pessoa) {
       var corP = corPlantonista_(pessoa);
@@ -6967,6 +7108,8 @@
         if (cel.fora) corTexto = "#8A8072";
         html += '<td data-plantao-cel="' + escapeHtml(pessoa) + '|' + d + '" style="background:' + corFundo + ';padding:6px 5px;text-align:center;font-weight:700;color:' + corTexto + ';border-top:1px solid #DCD3BC;cursor:pointer;' + separador + '">' + escapeHtml(texto || "—") + '</td>';
       });
+      html += '<td data-plantao-banco="' + escapeHtml(pessoa) + '" style="background:#F1F6EE;padding:5px 6px;text-align:center;border-top:1px solid #DCD3BC;border-left:3px solid #4C6B2F;cursor:pointer;line-height:1.35;white-space:nowrap;">' +
+        celulaBancoHtml_(pessoa, dias, hojeBanco) + '</td>';
       html += '</tr>';
     });
     html += '</table></div>';
@@ -6975,9 +7118,14 @@
     html += '<button class="photo-btn" id="btn-plantao-substituicao" style="background:#D6A233;margin-top:8px;">🔄 Substituição Temporária (segue padrão de outra pessoa)</button>';
     html += '<button class="photo-btn" id="btn-plantao-config" style="background:#8A5A44;margin-top:8px;">🔒 Horários fixos de cada um (admin)</button>';
     html += '<button class="photo-btn" id="btn-plantao-feriados" style="background:' + COR_FERIADO.texto + ';margin-top:8px;">📅 Feriados (Barra - BA)</button>';
+    html += '<button class="photo-btn" id="btn-plantao-banco" style="background:#2E6B3A;margin-top:8px;">⏱ Banco de horas (saldo do RH)</button>';
 
     el.innerHTML = html;
     document.getElementById("btn-plantao-feriados").addEventListener("click", abrirFeriadosPlantao_);
+    document.getElementById("btn-plantao-banco").addEventListener("click", function () { abrirBancoHoras_(); });
+    el.querySelectorAll("[data-plantao-banco]").forEach(function (td) {
+      td.addEventListener("click", function () { if (!plantaoCopiado) abrirBancoHoras_(td.getAttribute("data-plantao-banco")); });
+    });
     document.getElementById("btn-plantao-anterior").addEventListener("click", function () {
       plantaoInicioBloco = addDiasStr_(plantaoInicioBloco, -14);
       renderPlantao();
@@ -7029,6 +7177,177 @@
       // rolagem não pode ser aplicada e o dia de hoje não seria posicionado)
       if (scNovo.offsetParent) plantaoBlocoRenderizado_ = plantaoInicioBloco;
     }
+  }
+
+  // ---- (v138) coluna "Banco" da grade ----
+  function celulaBancoHtml_(pessoa, dias, hoje) {
+    var e = escapeHtml, linhas = [];
+    // horas marcadas em cada semana x jornada (42h, menos feriado)
+    var sems = [dias.slice(0, 7), dias.slice(7, 14)].map(function (sem) { return horasSemanaBanco_(pessoa, sem); });
+    if (sems[0] || sems[1]) {
+      linhas.push('<span style="font-size:9.5px;color:#4A4136;">' + sems.map(function (x) {
+        if (!x) return "—";
+        var cor = x.trab < x.jornada ? "#B4442E" : (x.trab > x.jornada ? "#2E6B3A" : "#4A4136");
+        return '<b style="color:' + cor + ';">' + fmtHorasMin_(x.trab) + '</b>';
+      }).join(" | ") + '</span>');
+    }
+    var fim = dias[dias.length - 1];
+    var sFim = saldoBancoAte_(pessoa, fim);
+    if (!sFim && !baseRHAte_(pessoa, "9999-12-31")) {
+      linhas.push('<span style="font-size:9.5px;color:#8A8072;">sem saldo<br>do RH</span>');
+      return linhas.join("<br>");
+    }
+    if (hoje >= dias[0] && hoje < fim) {
+      var sHoje = saldoBancoAte_(pessoa, hoje);
+      if (sHoje) linhas.push('<span style="font-size:9.5px;">hoje</span> <b style="color:' + corSaldo_(sHoje.min) + ';">' + e(fmtSaldoMin_(sHoje.min)) + '</b>');
+    }
+    if (sFim) linhas.push('<span style="font-size:9.5px;">' + e(fmtDate(fim).slice(0, 5)) + '</span> <b style="font-size:12px;color:' + corSaldo_(sFim.min) + ';">' + e(fmtSaldoMin_(sFim.min)) + '</b>');
+    else linhas.push('<span style="font-size:9.5px;color:#8A8072;">RH depois<br>deste período</span>');
+    return linhas.join("<br>");
+  }
+
+  // ---- (v138) janela do banco de horas ----
+  var bancoFoco_ = null;
+  var bancoForm_ = { data: "", valores: {} };
+  function pessoasBanco_() {
+    var lista = pessoasDoBloco_(diasBlocoPlantao_()).slice();
+    Object.keys(bancoRH_).forEach(function (n) { if (lista.indexOf(n) === -1 && pessoasPlantao_().indexOf(n) > -1) lista.push(n); });
+    return lista;
+  }
+  function abrirBancoHoras_(foco) {
+    bancoFoco_ = typeof foco === "string" ? foco : null;
+    bancoForm_ = { data: todayStr(), valores: {} };
+    renderBancoHoras_();
+    document.getElementById("modal-plantao-banco-overlay").classList.add("active");
+    if (bancoFoco_) {
+      var alvo = document.querySelector('[data-banco-linha="' + (window.CSS && CSS.escape ? CSS.escape(bancoFoco_) : bancoFoco_) + '"]');
+      if (alvo) alvo.scrollIntoView({ block: "center" });
+    }
+  }
+  function fecharBancoHoras_() {
+    document.getElementById("modal-plantao-banco-overlay").classList.remove("active");
+    try { if (document.getElementById("tab-plantao").classList.contains("active") && !algumModalAberto_()) renderPlantao(); } catch (e) {}
+  }
+  function guardarFormBanco_() {
+    var inData = document.getElementById("banco-rh-data");
+    if (inData) bancoForm_.data = inData.value;
+    document.querySelectorAll("[data-banco-input]").forEach(function (inp) { bancoForm_.valores[inp.getAttribute("data-banco-input")] = inp.value; });
+  }
+  function renderBancoHoras_() {
+    var el = document.getElementById("plantao-banco-conteudo");
+    var e = escapeHtml, dias = diasBlocoPlantao_(), fim = dias[13], hoje = todayStr();
+    var pessoas = pessoasBanco_();
+    var html = '<div class="modal-sub">Jornada de <b>8h24 de segunda a sexta (42h por semana)</b>. A escala soma pra cada dia: horas marcadas menos a jornada. ' +
+      'Trabalho no sábado, domingo ou feriado entra inteiro; <b>folga em dia útil desconta 8h24</b>; férias/afastamento e dia sem horário (—) não contam. ' +
+      'O saldo parte do último valor que o RH mandou.</div>';
+    // resumo de cada um
+    html += '<div style="border:1px solid #DCD3BC;border-radius:6px;background:#FFFDF8;margin-bottom:14px;">';
+    pessoas.forEach(function (n, i) {
+      var base = (bancoRH_[n] || []).slice(-1)[0];
+      var sHoje = saldoBancoAte_(n, hoje), sFim = saldoBancoAte_(n, fim);
+      var cor = corPlantonista_(n);
+      html += '<div data-banco-linha="' + e(n) + '" style="padding:8px 10px;' + (i ? 'border-top:1px solid #EFE7D3;' : '') + (bancoFoco_ === n ? 'background:#EEF5FB;' : '') + '">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<span style="font-weight:700;font-size:13.5px;"><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:' + cor.forte + ';margin-right:6px;vertical-align:-1px;"></span>' + e(n) + '</span>' +
+          '<span style="font-size:12px;text-align:right;">' +
+            (sHoje ? 'hoje <b style="color:' + corSaldo_(sHoje.min) + ';">' + e(fmtSaldoMin_(sHoje.min)) + '</b>' : '') +
+            (sFim && fim !== hoje ? (sHoje ? ' · ' : '') + 'em ' + e(fmtDate(fim).slice(0, 5)) + ' <b style="color:' + corSaldo_(sFim.min) + ';">' + e(fmtSaldoMin_(sFim.min)) + '</b>' : '') +
+            (!sHoje && !sFim ? '<span style="color:#8A8072;">sem saldo do RH</span>' : '') +
+          '</span></div>' +
+        '<div style="font-size:11px;color:#6B6153;margin-top:2px;">' +
+          (base ? 'RH: <b>' + e(fmtSaldoMin_(base.min)) + '</b> até ' + e(fmtDate(base.data)) : 'Lance o saldo do RH abaixo pra começar a contar.') +
+          ((sFim && sFim.semHorario) ? ' · <span style="color:#8A5A18;">' + sFim.semHorario + ' dia(s) útil(eis) sem horário na escala</span>' : '') +
+        '</div></div>';
+    });
+    if (!pessoas.length) html += '<div style="padding:10px;font-size:12.5px;color:#6B6153;">Ninguém na escala nestas 2 semanas.</div>';
+    html += '</div>';
+
+    // lançar o que o RH mandou
+    html += '<div style="border-top:2px solid #EFE7D3;padding-top:12px;">' +
+      '<div style="font-weight:700;font-size:14px;margin-bottom:6px;">📥 Lançar o saldo do RH</div>' +
+      '<div style="font-size:11.5px;color:#6B6153;line-height:1.45;margin-bottom:8px;">Coloque o saldo de cada um do jeito que o RH mandou (ex.: <b>+12:30</b>, <b>-3:15</b> ou <b>5,5</b>). ' +
+        'Quem ficar em branco não muda. O valor passa a valer como o saldo certo daquele dia, e a escala continua somando dali pra frente. Embaixo de cada campo aparece o que o app tinha calculado, pra comparar.</div>' +
+      '<div class="field" style="margin-bottom:8px;"><span class="field-label">Saldo do RH até o dia</span><input type="date" id="banco-rh-data" value="' + e(bancoForm_.data) + '"></div>';
+    var dataRef = bancoForm_.data || hoje;
+    pessoas.forEach(function (n) {
+      var calc = saldoBancoAte_(n, dataRef);
+      html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
+        '<span style="flex:1;font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;">' + e(n) +
+          '<br><span style="font-weight:400;font-size:10.5px;color:#6B6153;">app: ' + (calc ? e(fmtSaldoMin_(calc.min)) : 'sem saldo') + '</span></span>' +
+        '<input type="text" inputmode="text" data-banco-input="' + e(n) + '" placeholder="ex.: +5:30" value="' + e(bancoForm_.valores[n] || "") + '" style="width:110px;flex:none;text-align:center;font-weight:700;">' +
+      '</div>';
+    });
+    html += '<button class="save-btn" id="btn-salvar-banco-rh" style="background:#2E6B3A;">🔒 Salvar saldos do RH (admin)</button>' +
+      '<div id="banco-rh-result" class="test-result"></div></div>';
+
+    // histórico
+    var comHist = Object.keys(bancoRH_).sort(function (a, b) { return a.localeCompare(b, "pt-BR"); });
+    if (comHist.length) {
+      html += '<details style="margin-top:14px;"><summary style="font-weight:700;font-size:13px;cursor:pointer;">🗂 Saldos do RH já lançados</summary><div style="margin-top:8px;">';
+      comHist.forEach(function (n) {
+        html += '<div style="font-size:12.5px;font-weight:700;margin:8px 0 3px;">' + e(n) + '</div>';
+        bancoRH_[n].slice().reverse().forEach(function (x) {
+          html += '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:3px 0 3px 8px;border-bottom:1px dashed #EFE7D3;">' +
+            '<span>' + e(fmtDate(x.data)) + ' · <b style="color:' + corSaldo_(x.min) + ';">' + e(fmtSaldoMin_(x.min)) + '</b></span>' +
+            '<button type="button" data-banco-apagar="' + e(n) + '|' + e(x.data) + '" style="border:none;background:none;color:#B4442E;font-size:14px;cursor:pointer;padding:2px 6px;">✕</button></div>';
+        });
+      });
+      html += '</div></details>';
+    }
+    el.innerHTML = html;
+
+    document.getElementById("banco-rh-data").addEventListener("change", function () { guardarFormBanco_(); renderBancoHoras_(); });
+    document.getElementById("btn-salvar-banco-rh").addEventListener("click", salvarBancoRH_);
+    el.querySelectorAll("[data-banco-apagar]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var partes = b.getAttribute("data-banco-apagar").split("|");
+        apagarBancoRH_(partes[0], partes[1]);
+      });
+    });
+  }
+  function gravarBancoRH_(mudancas, cb) {
+    if (!db) { showToast("Firebase ainda não carregou - tenta de novo em instantes."); return; }
+    garantirAdminPlantao_(function () {
+      var novo = JSON.parse(JSON.stringify(bancoRH_));
+      Object.keys(mudancas).forEach(function (n) { novo[n] = mudancas[n]; });
+      definirBancoRH_(novo);   // já mostra; o banco confirma logo
+      db.collection("escala_plantao_padrao").doc(ID_CORES_PLANTAO).set(
+        { tipo: "cores", ativo: false, bancoHoras: mudancas, atualizadoEm: firebase.firestore.FieldValue.serverTimestamp() },
+        { merge: true }).catch(function (err) { console.error("[plantao] banco de horas:", err); avisarErroFirestore_(err); });
+      cb();
+    });
+  }
+  function salvarBancoRH_() {
+    guardarFormBanco_();
+    var r = document.getElementById("banco-rh-result");
+    function erro(msg) { r.style.display = "block"; r.className = "test-result fail"; r.textContent = msg; }
+    var data = bancoForm_.data;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data || "")) { erro("Escolha o dia do saldo do RH."); return; }
+    var mudancas = {}, ruins = [], qtd = 0;
+    Object.keys(bancoForm_.valores).forEach(function (n) {
+      var txt = String(bancoForm_.valores[n] || "").trim();
+      if (!txt) return;
+      var min = lerSaldoTexto_(txt);
+      if (min === null) { ruins.push(n + " (" + txt + ")"); return; }
+      var lista = (bancoRH_[n] || []).filter(function (x) { return x.data !== data; });
+      lista.push({ data: data, min: min });
+      lista.sort(function (a, b) { return a.data < b.data ? -1 : 1; });
+      mudancas[n] = lista; qtd++;
+    });
+    if (ruins.length) { erro("Não entendi o saldo de: " + ruins.join(", ") + ". Use assim: +12:30, -3:15 ou 5,5."); return; }
+    if (!qtd) { erro("Preencha o saldo de pelo menos uma pessoa."); return; }
+    gravarBancoRH_(mudancas, function () {
+      bancoForm_.valores = {};
+      renderBancoHoras_();
+      showToast(qtd === 1 ? "Saldo do RH salvo." : qtd + " saldos do RH salvos.");
+    });
+  }
+  function apagarBancoRH_(pessoa, data) {
+    if (!window.confirm("Apagar o saldo do RH de " + pessoa + " do dia " + fmtDate(data) + "?")) return;
+    guardarFormBanco_();
+    var mud = {};
+    mud[pessoa] = (bancoRH_[pessoa] || []).filter(function (x) { return x.data !== data; });
+    gravarBancoRH_(mud, function () { renderBancoHoras_(); showToast("Saldo apagado."); });
   }
 
   // ---- Modal: editar uma célula (pessoa + dia específico) ----
@@ -16532,6 +16851,7 @@
     document.getElementById("btn-confirmar-troca").addEventListener("click", confirmarTrocaPlantao_);
     document.getElementById("btn-close-plantao-ausencia").addEventListener("click", fecharAusenciaPlantao_);
     document.getElementById("btn-close-plantao-feriados").addEventListener("click", fecharFeriadosPlantao_);
+    document.getElementById("btn-close-plantao-banco").addEventListener("click", fecharBancoHoras_);
     document.getElementById("btn-salvar-feriados").addEventListener("click", salvarFeriadosPlantao_);
     ["aus-pessoa", "aus-ini", "aus-fim", "aus-cobre"].forEach(function (id) {
       document.getElementById(id).addEventListener("change", atualizarPreviaAusencia_);
