@@ -1409,7 +1409,7 @@
   // Versão do app. É a MESMA string usada no cache offline e a que aparece
   // no cabeçalho - assim os dois nunca mais se desencontram (foi o que
   // aconteceu com o antigo "v6", que era texto fixo no HTML).
-  var APP_CACHE_NAME = 'registro-irrigacao-v138';
+  var APP_CACHE_NAME = 'registro-irrigacao-v139';
   (function () {
     var m = /-(v\d+)$/.exec(APP_CACHE_NAME);
     var el = document.getElementById("app-versao");
@@ -5345,7 +5345,8 @@
         html += '<div style="font-size:11.5px;color:#6B6153;margin-top:3px;">Desde ' + escapeHtml(fmtDate(anteriorGer.data)) + ': ' +
           (isFinite(dHg) ? round2Bomb_(dHg) + 'h rodadas · ' : "") +
           (isFinite(dLg) ? round2Bomb_(dLg) + 'L consumidos · ' : "") +
-          (isFinite(dEg) ? round2Bomb_(dEg) + 'kWh gerados' : "") + '</div>';
+          (isFinite(dEg) ? round2Bomb_(dEg) + 'kWh gerados' : "") +
+          (isFinite(dHg) && isFinite(dLg) && dHg > 0 && dLg >= 0 ? ' · <b>' + numGer_(dLg / dHg, 1) + ' L/h</b>' : "") + '</div>';
       }
       html += '<button class="photo-btn" data-ir-gerador="1" style="background:#8A5A44;margin-top:8px;">Ver Gerador</button></div>';
     }
@@ -6644,6 +6645,59 @@
       });
   }
   function num_(v) { var n = parseFloat(v); return isFinite(n) ? n : null; }
+  // (v139) Litros por hora entre duas leituras (null quando não dá pra calcular:
+  // falta número, o gerador não rodou ou o número do painel voltou pra trás)
+  function litrosPorHoraEntre_(atual, ant) {
+    if (!atual || !ant) return null;
+    var dH = num_(atual.horasOperacao) !== null && num_(ant.horasOperacao) !== null ? num_(atual.horasOperacao) - num_(ant.horasOperacao) : null;
+    var dL = num_(atual.litrosCombustivel) !== null && num_(ant.litrosCombustivel) !== null ? num_(atual.litrosCombustivel) - num_(ant.litrosCombustivel) : null;
+    return dH !== null && dL !== null && dH > 0 && dL >= 0 ? dL / dH : null;
+  }
+  // (v139) Médias de todas as leituras. Soma leitura a leitura e pula os
+  // intervalos em volta de uma leitura com número voltando pra trás (digitado
+  // errado ou painel zerado) - assim um erro no meio não estraga a média.
+  function mediasGeraisGerador_(ordenados) {
+    var sHL = 0, sLH = 0, sLE = 0, sEL = 0, sHE = 0, sEH = 0, nInt = 0, menorLh = null, maiorLh = null;
+    var suspeita = ordenados.map(function (r, i) {
+      if (!i) return false;
+      var a = ordenados[i - 1];
+      return ["horasOperacao", "litrosCombustivel", "energiaKwh"].some(function (c) {
+        return num_(r[c]) !== null && num_(a[c]) !== null && num_(r[c]) < num_(a[c]);
+      });
+    });
+    for (var i = 1; i < ordenados.length; i++) {
+      if (suspeita[i] || suspeita[i - 1]) continue;
+      var a = ordenados[i - 1], b = ordenados[i];
+      var dH = num_(b.horasOperacao) !== null && num_(a.horasOperacao) !== null ? num_(b.horasOperacao) - num_(a.horasOperacao) : null;
+      var dL = num_(b.litrosCombustivel) !== null && num_(a.litrosCombustivel) !== null ? num_(b.litrosCombustivel) - num_(a.litrosCombustivel) : null;
+      var dE = num_(b.energiaKwh) !== null && num_(a.energiaKwh) !== null ? num_(b.energiaKwh) - num_(a.energiaKwh) : null;
+      if (dH !== null && dL !== null && dH > 0 && dL >= 0) {
+        sHL += dH; sLH += dL; nInt++;
+        var lh = dL / dH;
+        if (menorLh === null || lh < menorLh) menorLh = lh;
+        if (maiorLh === null || lh > maiorLh) maiorLh = lh;
+      }
+      if (dL !== null && dE !== null && dL > 0 && dE >= 0) { sLE += dL; sEL += dE; }
+      if (dH !== null && dE !== null && dH > 0 && dE >= 0) { sHE += dH; sEH += dE; }
+    }
+    var prim = ordenados[0], ult = ordenados[ordenados.length - 1];
+    var dIni = prim ? parseISODate(prim.data) : null, dFim = ult ? parseISODate(ult.data) : null;
+    var dias = dIni && dFim ? diffDaysUTC(dFim, dIni) : 0;
+    var hTot = num_(ult && ult.horasOperacao) !== null && num_(prim && prim.horasOperacao) !== null ? num_(ult.horasOperacao) - num_(prim.horasOperacao) : null;
+    var lTot = num_(ult && ult.litrosCombustivel) !== null && num_(prim && prim.litrosCombustivel) !== null ? num_(ult.litrosCombustivel) - num_(prim.litrosCombustivel) : null;
+    return {
+      lPorHora: sHL > 0 ? sLH / sHL : null,
+      kwhPorLitro: sLE > 0 ? sEL / sLE : null,
+      lPorKwh: sEL > 0 ? sLE / sEL : null,
+      kwMedio: sHE > 0 ? sEH / sHE : null,
+      menorLh: nInt > 1 ? menorLh : null,
+      maiorLh: nInt > 1 ? maiorLh : null,
+      dias: dias,
+      hPorDia: dias > 0 && hTot !== null && hTot >= 0 ? hTot / dias : null,
+      lPorDia: dias > 0 && lTot !== null && lTot >= 0 ? lTot / dias : null,
+      desde: prim ? prim.data : null
+    };
+  }
 
 
   // ================= ANOTAÇÕES LIVRES =================
@@ -8856,7 +8910,10 @@
         (dH !== null ? '⏱ ' + round2Bomb_(dH) + ' horas rodadas<br>' : '') +
         (dL !== null ? '⛽ ' + round2Bomb_(dL) + ' litros consumidos<br>' : '') +
         (dE !== null ? '⚡ ' + round2Bomb_(dE) + ' kWh gerados<br>' : '') +
-        (dL !== null && dE !== null && dE > 0 ? '📊 ' + round2Bomb_(dL / dE) + ' L/kWh de consumo médio' : '') +
+        (dL !== null && dH !== null && dH > 0 && dL >= 0 ? '<b style="color:#1B3A34;">⛽⏱ ' + numGer_(dL / dH, 1) + ' litros por hora</b><br>' : '') +
+        (dE !== null && dH !== null && dH > 0 && dE >= 0 ? '⚡ ' + numGer_(dE / dH, 0) + ' kW de carga média (kWh ÷ horas)<br>' : '') +
+        (dL !== null && dE !== null && dL > 0 && dE >= 0 ? '🔋 ' + numGer_(dE / dL, 2) + ' kWh por litro<br>' : '') +
+        (dL !== null && dE !== null && dE > 0 ? '📊 ' + numGer_(dL / dE, 2) + ' L/kWh de consumo médio' : '') +
       '</div>';
     } else {
       html += '<div style="font-size:11.5px;color:#8A8072;margin-top:8px;">Essa é a primeira leitura - a partir da próxima, o app já calcula o período entre elas.</div>';
@@ -8869,14 +8926,46 @@
     html += '</div>';
 
     if (ordenados.length > 1) {
+      var mg = mediasGeraisGerador_(ordenados);
+      var fmtM = function (v, casas) { return numGer_(v, casas); };
+      html += '<div class="card"><h3 class="panel-title">📊 Médias desde ' + escapeHtml(fmtDate(mg.desde)) + '</h3>';
+      html += '<div class="kpi-row" style="margin-bottom:8px;">' +
+        '<div class="kpi-tile"><div class="kpi-num">' + fmtM(mg.lPorHora, 1) + '</div><div class="kpi-label">litros por hora</div></div>' +
+        '<div class="kpi-tile"><div class="kpi-num">' + fmtM(mg.kwMedio, 0) + '</div><div class="kpi-label">kW médio</div></div>' +
+        '<div class="kpi-tile"><div class="kpi-num">' + fmtM(mg.kwhPorLitro, 2) + '</div><div class="kpi-label">kWh por litro</div></div>' +
+      '</div>';
+      var extras = [];
+      if (mg.lPorKwh !== null) extras.push('📊 ' + fmtM(mg.lPorKwh, 2) + ' L/kWh de consumo médio');
+      if (mg.menorLh !== null && mg.maiorLh !== null) extras.push('↕️ Entre leituras variou de ' + fmtM(mg.menorLh, 1) + ' a ' + fmtM(mg.maiorLh, 1) + ' L/h');
+      if (mg.hPorDia !== null) extras.push('⏱ ' + fmtM(mg.hPorDia, 1) + ' horas rodadas por dia');
+      if (mg.lPorDia !== null) extras.push('⛽ ' + fmtM(mg.lPorDia, 0) + ' litros gastos por dia');
+      if (mg.lPorHora !== null && mg.hPorDia !== null) extras.push('🛢 ' + fmtM(mg.lPorHora * 24, 0) + ' litros se rodar 24h direto');
+      if (extras.length) html += '<div style="font-size:12.5px;color:#4A4136;line-height:1.7;">' + extras.join('<br>') + '</div>';
+      if (anterior) {
+        var lhUlt = litrosPorHoraEntre_(ultima, anterior);
+        if (lhUlt !== null && mg.lPorHora !== null && mg.lPorHora > 0) {
+          var dif = (lhUlt - mg.lPorHora) / mg.lPorHora * 100;
+          if (Math.abs(dif) >= 15) {
+            html += '<div style="background:' + (dif > 0 ? '#FBEDE8;color:#8A2E2E' : '#EAF3E2;color:#2F5A1E') + ';border-radius:4px;padding:8px 10px;margin-top:8px;font-size:12px;font-weight:600;">' +
+              (dif > 0 ? '⚠ Última leitura gastou ' : '✅ Última leitura gastou ') + fmtM(Math.abs(dif), 0) + '% ' + (dif > 0 ? 'mais' : 'menos') +
+              ' combustível por hora que a média (' + fmtM(lhUlt, 1) + ' L/h)' + (dif > 0 ? ' — vale conferir carga, vazamento ou número digitado.' : '.') + '</div>';
+          }
+        }
+      }
+      html += '<div style="font-size:10.5px;color:#8A8072;margin-top:6px;">Conta feita leitura a leitura. Leitura com número do painel menor que a anterior fica de fora (provável erro de digitação).</div>';
+      html += '</div>';
+
       html += '<div class="card"><h3 class="panel-title">Histórico</h3>';
       ordenados.slice().reverse().slice(1).forEach(function (r) {
+        var iR = ordenados.indexOf(r);
+        var lhR = iR > 0 ? litrosPorHoraEntre_(r, ordenados[iR - 1]) : null;
         html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #EFEAD9;">' +
           '<div style="font-size:12px;">' +
             '<b>' + escapeHtml(fmtDate(r.data)) + '</b><br>' +
             '<span style="color:#6B6153;">' + (num_(r.horasOperacao) !== null ? r.horasOperacao + 'h' : "—") +
             ' · ' + (num_(r.litrosCombustivel) !== null ? r.litrosCombustivel + 'L' : "—") +
             ' · ' + (num_(r.energiaKwh) !== null ? r.energiaKwh + 'kWh' : "—") + '</span><br>' +
+            (lhR !== null ? '<span style="color:#1B3A34;font-weight:600;">⛽ ' + numGer_(lhR, 1) + ' L/h no período</span><br>' : '') +
             syncBadgeHtml_(r) +
           '</div>' +
           '<button class="del-btn" data-editar-gerador="' + r.id + '" title="Editar">✏️</button>' +
@@ -9095,6 +9184,7 @@
     if (h !== null && hA !== null) partes.push((h - hA).toFixed(1) + " horas");
     if (l !== null && lA !== null) partes.push((l - lA).toFixed(1) + " litros");
     if (e !== null && eA !== null) partes.push((e - eA).toFixed(1) + " kWh");
+    if (h !== null && hA !== null && l !== null && lA !== null && h - hA > 0 && l - lA >= 0) partes.push("<b>" + numGer_((l - lA) / (h - hA), 1) + " L/h</b>");
     if (!partes.length) { el.innerHTML = ""; return; }
     var negativo = (h !== null && hA !== null && h < hA) || (l !== null && lA !== null && l < lA) || (e !== null && eA !== null && e < eA);
     el.innerHTML = negativo
@@ -12349,8 +12439,9 @@
   var relGerIni = "", relGerFim = "";
   var CAMPOS_GER_ = ["horasOperacao", "litrosCombustivel", "energiaKwh"];
   var CAMPO_GER_TXT_ = { horasOperacao: ["horas", "as horas"], litrosCombustivel: ["litros", "os litros"], energiaKwh: ["kWh", "os kWh"] };
-  var COLS_LEIT_GER_ = [{ t: "Dia", w: 230 }, { t: "Horas", w: 170, al: "right" }, { t: "Litros", w: 180, al: "right" },
-                        { t: "kWh", w: 190, al: "right" }, { t: "L/kWh", w: 170, al: "right" }, { t: "Bateria", w: 180, al: "right" }];
+  var COLS_LEIT_GER_ = [{ t: "Dia", w: 200 }, { t: "Horas", w: 140, al: "right" }, { t: "Litros", w: 150, al: "right" },
+                        { t: "kWh", w: 160, al: "right" }, { t: "L/h", w: 150, al: "right" }, { t: "L/kWh", w: 150, al: "right" },
+                        { t: "Bateria", w: 170, al: "right" }];
 
   // número no jeito brasileiro (1.234,5); "—" quando não tem. fixo = sempre
   // com todas as casas (0,30 L/kWh; 27,0 V)
@@ -12526,6 +12617,7 @@
       if (R.tot.energiaKwh !== null) p.push("⚡ " + numGer_(R.tot.energiaKwh, 1) + " kWh");
       if (p.length) L.push(p.join(" · "));
       if (R.lPorKwh !== null) L.push("📊 " + numGer_(R.lPorKwh, 2, true) + " L/kWh de consumo médio");
+      if (R.lPorHora !== null) L.push("⛽ " + numGer_(R.lPorHora, 1) + " litros por hora" + (R.kwMedio !== null ? " · ⚡ " + numGer_(R.kwMedio, 0) + " kW de carga média" : ""));
     }
     if (R.leituras.length) L.push("📋 " + pluralRel_(R.leituras.length, "leitura", "leituras") + " no período");
     L.push(R.alarmes.length
@@ -12577,6 +12669,7 @@
         if (x.delta.horasOperacao !== null) p.push(numGer_(x.delta.horasOperacao, 1) + " h");
         if (x.delta.litrosCombustivel !== null) p.push(numGer_(x.delta.litrosCombustivel, 1) + " L");
         if (x.delta.energiaKwh !== null) p.push(numGer_(x.delta.energiaKwh, 1) + " kWh");
+        if (x.delta.horasOperacao > 0 && x.delta.litrosCombustivel !== null && x.delta.litrosCombustivel >= 0) p.push(numGer_(x.delta.litrosCombustivel / x.delta.horasOperacao, 1) + " L/h");
         L.push("• " + fmtDate(x.r.data).slice(0, 5) + " (" + diaSemanaRel_(x.r.data) + ") — " + (p.length ? p.join(" · ") : "primeira leitura") +
           (x.negativos.length ? " ⚠️" : ""));
         if (x.r.observacao) L.push("   Obs.: " + x.r.observacao);
@@ -12663,8 +12756,9 @@
         if (d === null) return SEM;
         return d < 0 ? { t: numGer_(d, 1), cor: "#B4442E", negrito: true } : numGer_(d, 1);
       }
-      var dl = x.delta.litrosCombustivel, de = x.delta.energiaKwh, bat = num_(x.r.tensaoBateria);
+      var dl = x.delta.litrosCombustivel, de = x.delta.energiaKwh, dh = x.delta.horasOperacao, bat = num_(x.r.tensaoBateria);
       return [fmtDate(x.r.data).slice(0, 5) + " " + diaSemanaRel_(x.r.data), cel("horasOperacao"), cel("litrosCombustivel"), cel("energiaKwh"),
+        dh > 0 && dl >= 0 && dl !== null ? numGer_(dl / dh, 1, true) : SEM,
         dl > 0 && de > 0 ? numGer_(dl / de, 2, true) : SEM,
         bat !== null ? numGer_(bat, 1, true) + " V" : SEM];
     });
