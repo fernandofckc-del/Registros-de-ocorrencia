@@ -891,7 +891,8 @@
     </label>
     <button class="save-btn" id="btn-salvar-plantao-celula" style="background:#4C7C59;">Salvar</button>
     <button class="photo-btn" id="btn-copiar-plantao-celula" style="background:#2F7DB0;margin-top:8px;">📋 Copiar este horário pra colar em outras células</button>
-    <button class="photo-btn" id="btn-limpar-plantao-celula" style="background:#8A8072;margin-top:8px;">Limpar (voltar ao padrão)</button>
+    <button class="photo-btn" id="btn-branco-plantao-celula" style="background:#8A8072;margin-top:8px;">🧹 Limpar (deixar em branco)</button>
+    <button class="photo-btn" id="btn-limpar-plantao-celula" style="background:#6B6153;margin-top:8px;">↩ Voltar ao padrão</button>
   </div>
 </div>
 
@@ -1003,7 +1004,7 @@
   <div class="modal-box">
     <button class="modal-close" id="btn-close-plantao-config">✕</button>
     <div class="modal-title">🔒 Padrão Semanal (administrador)</div>
-    <div class="modal-sub">Escolhe a pessoa e define o padrão que se repete toda semana sozinho.</div>
+    <div class="modal-sub">Escolhe a pessoa e define o padrão que se repete toda semana sozinho. "Em branco" deixa o dia livre pra marcar direto na grade.</div>
     <div class="field">
       <span class="field-label">Pessoa</span>
       <select id="plantao-config-pessoa"></select>
@@ -1409,7 +1410,7 @@
   // Versão do app. É a MESMA string usada no cache offline e a que aparece
   // no cabeçalho - assim os dois nunca mais se desencontram (foi o que
   // aconteceu com o antigo "v6", que era texto fixo no HTML).
-  var APP_CACHE_NAME = 'registro-irrigacao-v141';
+  var APP_CACHE_NAME = 'registro-irrigacao-v142';
   (function () {
     var m = /-(v\d+)$/.exec(APP_CACHE_NAME);
     var el = document.getElementById("app-versao");
@@ -3581,7 +3582,10 @@
     // estava escondido.
     var semanaALimpa = JSON.parse(JSON.stringify(semanaA || {}));
     var semanaBLimpa = JSON.parse(JSON.stringify(semanaB || {}));
-    db.collection("escala_plantao_padrao").doc(id).set({ pessoa: pessoa, alterna: alterna, semanaA: semanaALimpa, semanaB: semanaBLimpa }, { merge: true }).catch(function (err) {
+    // (v142) mergeFields troca a semana inteira. Com merge:true o Firestore só
+    // acrescentava, e um dia tirado do padrão ("Em branco") continuava gravado.
+    db.collection("escala_plantao_padrao").doc(id).set({ pessoa: pessoa, alterna: alterna, semanaA: semanaALimpa, semanaB: semanaBLimpa },
+      { mergeFields: ["pessoa", "alterna", "semanaA", "semanaB"] }).catch(function (err) {
       console.error("[firebase] erro ao salvar padrão:", err);
       showToast("Erro ao salvar - tenta de novo.");
     });
@@ -3695,9 +3699,11 @@
     }) || null;
   }
   function getCelulaPlantao_(pessoa, dataStr, opcoes) {
-    var pontual = getRegistroPontual_(pessoa, dataStr);
+    // (v142) ignorarPontual = o que esse dia teria sem o ajuste feito à mão
+    var pontual = (opcoes && opcoes.ignorarPontual) ? null : getRegistroPontual_(pessoa, dataStr);
+    // tipo "" = dia deixado em branco de propósito: vale por cima do padrão
     if (pontual) return { tipo: pontual.tipo, turnos: pontual.turnos, destaque: pontual.destaque, origem: "pontual", id: pontual.id,
-                          motivo: pontual.motivo, com: pontual.com, grupoTroca: pontual.grupoTroca };
+                          motivo: pontual.tipo ? pontual.motivo : "", com: pontual.com, grupoTroca: pontual.grupoTroca };
 
     // de férias ou afastado nesse período (a menos que a pergunta seja "qual
     // seria o horário dele", pra passar pro substituto)
@@ -3748,6 +3754,8 @@
     if (t && cel.motivo === "troca") t = "↔ " + t;
     return t;
   }
+  // o dia tem alguma coisa marcada? ("saiu" é aviso, não é marcação)
+  function temMarcacao_(cel) { return !cel.fora && !!textoCelulaPlantao_(cel); }
   // Os turnos que a equipe usa, tirados dos próprios padrões: vira botão de
   // um toque (antes eram 4 relógios pra preencher em cada dia).
   // (v140) Horários predefinidos: os que o Fernando pediu, que o Josias e o
@@ -7440,6 +7448,15 @@
     document.getElementById("plantao-destaque").checked = cel.destaque || false;
     document.getElementById("plantao-celula-horarios").style.display = (cel.tipo === "horarios") ? "block" : "none";
     marcarTipoPlantaoBotoes_();
+    // (v142) Antes só havia "Limpar (voltar ao padrão)": numa folga que vinha do
+    // próprio padrão (os domingos do João) ele não mudava nada, a folga voltava
+    // sempre. Agora "Limpar" deixa o dia em branco de verdade, e "Voltar ao
+    // padrão" só aparece quando tem um ajuste pra desfazer.
+    var normal = getCelulaPlantao_(pessoa, data, { ignorarPontual: true });
+    var bVoltar = document.getElementById("btn-limpar-plantao-celula");
+    document.getElementById("btn-branco-plantao-celula").style.display = temMarcacao_(cel) ? "" : "none";
+    bVoltar.style.display = (getRegistroPontual_(pessoa, data) && temMarcacao_(normal)) ? "" : "none";
+    bVoltar.textContent = "↩ Voltar ao padrão (" + (normal.motivoAusencia || rotuloCopiado_(normal) || textoCelulaPlantao_(normal)) + ")";
     var boxTp = document.getElementById("plantao-turnos-prontos");
     boxTp.innerHTML = turnosProntosPlantao_().map(function (t, i) {
       return '<button class="del-btn" data-turno-pronto="' + i + '" style="padding:7px 9px;font-size:11.5px;border:1px solid #D2C7AB;border-radius:14px;">' + escapeHtml(rotuloTurno_(t)) + '</button>';
@@ -7539,6 +7556,19 @@
     if (existente) apagarRegistroPlantao_(existente.id);
     fecharModalPlantaoCelula_();
     showToast("Voltou ao padrão.");
+    renderPlantao();
+  }
+  // (v142) deixa o dia sem nada ("—"). Se por baixo tem padrão, férias ou
+  // substituição, grava um ajuste em branco por cima; se não tem, basta apagar.
+  function deixarEmBrancoPlantao_() {
+    if (!plantaoCelulaAtual) return;
+    var pessoa = plantaoCelulaAtual.pessoa, data = plantaoCelulaAtual.data;
+    var existente = getRegistroPontual_(pessoa, data);
+    if (temMarcacao_(getCelulaPlantao_(pessoa, data, { ignorarPontual: true }))) {
+      salvarRegistroPlantao_(existente ? existente.id : uid(), { pessoa: pessoa, data: data, tipo: "", turnos: [], destaque: false }, !existente);
+    } else if (existente) apagarRegistroPlantao_(existente.id);
+    fecharModalPlantaoCelula_();
+    showToast("Dia em branco.");
     renderPlantao();
   }
 
@@ -8282,12 +8312,15 @@
     }
     var diasRascunho = plantaoConfigDiasRascunho[plantaoConfigSemanaEditando];
     DIAS_SEMANA_PLANTAO.forEach(function (dia, i) {
-      var config = diasRascunho[dia] || { tipo: "folga", turnos: [] };
+      // (v142) dia sem nada no padrão aparece como "Em branco" (antes aparecia
+      // marcado como Folga, igualzinho a uma folga de verdade)
+      var config = diasRascunho[dia] || { tipo: "", turnos: [] };
       html += '<div style="background:#FBF8F1;border:1px solid #DCD3BC;border-radius:6px;padding:10px;margin-bottom:8px;">' +
         '<div style="font-weight:700;font-size:12.5px;margin-bottom:6px;">' + DIAS_SEMANA_PLANTAO_LABEL[i] + '</div>' +
         '<div style="display:flex;gap:6px;margin-bottom:8px;">' +
           '<button class="del-btn" data-config-dia-tipo="' + dia + '|folga" style="flex:1;' + (config.tipo === "folga" ? "background:#4C7C59;color:#fff;" : "") + '">Folga</button>' +
           '<button class="del-btn" data-config-dia-tipo="' + dia + '|horarios" style="flex:1;' + (config.tipo === "horarios" ? "background:#4C7C59;color:#fff;" : "") + '">Trabalha</button>' +
+          '<button class="del-btn" data-config-dia-tipo="' + dia + '|branco" style="flex:1;' + (!config.tipo ? "background:#4C7C59;color:#fff;" : "") + '">Em branco</button>' +
         '</div>' +
         (config.tipo === "horarios" ?
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
@@ -8313,8 +8346,11 @@
       b.addEventListener("click", function () {
         var partes = b.getAttribute("data-config-dia-tipo").split("|");
         var diasAtual = plantaoConfigDiasRascunho[plantaoConfigSemanaEditando];
-        if (!diasAtual[partes[0]]) diasAtual[partes[0]] = { tipo: "folga", turnos: [] };
-        diasAtual[partes[0]].tipo = partes[1];
+        if (partes[1] === "branco") delete diasAtual[partes[0]];
+        else {
+          if (!diasAtual[partes[0]]) diasAtual[partes[0]] = { tipo: "folga", turnos: [] };
+          diasAtual[partes[0]].tipo = partes[1];
+        }
         renderDiasConfigPlantao_();
       });
     });
@@ -16950,6 +16986,7 @@
       if (imagensPlantaoProntas_.length) enviarImagensPlantao_(imagensPlantaoProntas_);
     });
     document.getElementById("btn-limpar-plantao-celula").addEventListener("click", limparCelulaPlantao_);
+    document.getElementById("btn-branco-plantao-celula").addEventListener("click", deixarEmBrancoPlantao_);
     document.getElementById("btn-close-plantao-pessoas").addEventListener("click", fecharPessoasEscala_);
     document.getElementById("modal-plantao-pessoas-overlay").addEventListener("click", function (e) {
       if (e.target.id === "modal-plantao-pessoas-overlay") fecharPessoasEscala_();
