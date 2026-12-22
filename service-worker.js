@@ -1,4 +1,4 @@
-var CACHE_NAME = 'registro-irrigacao-v140';
+var CACHE_NAME = 'registro-irrigacao-v141';
 var ASSETS = [
   './',
   './index.html',

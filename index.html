@@ -1409,7 +1409,7 @@
   // Versão do app. É a MESMA string usada no cache offline e a que aparece
   // no cabeçalho - assim os dois nunca mais se desencontram (foi o que
   // aconteceu com o antigo "v6", que era texto fixo no HTML).
-  var APP_CACHE_NAME = 'registro-irrigacao-v140';
+  var APP_CACHE_NAME = 'registro-irrigacao-v141';
   (function () {
     var m = /-(v\d+)$/.exec(APP_CACHE_NAME);
     var el = document.getElementById("app-versao");
@@ -3752,17 +3752,22 @@
   // um toque (antes eram 4 relógios pra preencher em cada dia).
   // (v140) Horários predefinidos: os que o Fernando pediu, que o Josias e o
   // Adilson mais usam (o 06:00-12:00 · 13:36-17:00 é o da escala de janeiro
-  // deles). Esses aparecem SEMPRE, primeiro e nessa ordem. O resto dos botões
-  // vem do que a escala está usando agora - exceções dos últimos 30 dias (e
-  // as já lançadas pra frente) e padrões que ainda valem -, assim horário que
-  // parou de ser usado sai sozinho da lista.
+  // deles). (v141) Mais os dois do plantonista noturno, com 2h de intervalo.
+  // Esses aparecem SEMPRE, primeiro e nessa ordem. O resto dos botões vem do
+  // que a escala está usando agora - exceções dos últimos 30 dias (e as já
+  // lançadas pra frente) e padrões que ainda valem -, assim horário que parou
+  // de ser usado sai sozinho da lista.
   var TURNOS_BASE_PLANTAO = [
+    // dia
     ["07:00", "12:00", "13:36", "17:00"],
     ["06:00", "12:00", "13:36", "17:00"],
     ["06:00", "10:00", "12:00", "18:00"],
-    ["06:00", "12:00", "14:00", "18:00"]
+    ["06:00", "12:00", "14:00", "18:00"],
+    // noite
+    ["18:00", "21:00", "23:00", "06:00"],
+    ["18:00", "23:00", "01:00", "06:00"]
   ];
-  var MAX_TURNOS_PRONTOS = 10;
+  var MAX_TURNOS_PRONTOS = 12;
   var DIAS_TURNOS_RECENTES = 30;
   // ["06:00","12:00"] e ["06:00","12:00","",""] são o mesmo turno
   function chaveTurno_(t) {
