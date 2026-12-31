@@ -270,6 +270,155 @@
     /* telas de senha: cartão estreito no centro */
     .card.card-cadeado { max-width:480px; margin-left:auto; margin-right:auto; }
   }
+
+  /* ================= REDE ELÉTRICA (v143): logs do controlador =================
+     Tela escura, com cara de sala de controle, dentro da aba Gerador. As cores
+     dos gráficos foram conferidas pra daltonismo sobre este fundo escuro. */
+  .ger-abas { display:flex; gap:4px; background:#E5DCC3; border-radius:10px; padding:4px; margin-bottom:12px; }
+  .ger-abas button { flex:1; border:none; border-radius:7px; padding:10px 6px; font-size:13.5px; font-weight:700; background:none; color:#6B6153; cursor:pointer; }
+  .ger-abas button[aria-selected="true"] { background:#FFFDF8; color:#2F7DB0; box-shadow:0 1px 3px rgba(36,31,26,.2); }
+  .ger-aviso { display:inline-flex; align-items:center; justify-content:center; width:17px; height:17px; border-radius:50%; background:#B4442E; color:#fff; font-size:11px; font-weight:700; margin-left:3px; }
+  #tab-gerador.rd-ligada {
+    --rd-fundo:#0B151E; --rd-painel:#101F2B; --rd-linha:rgba(140,190,220,.17); --rd-tinta:#E8F1F6; --rd-tinta2:#93A9B8; --rd-ciano:#3CC8E8;
+    margin:-14px -14px -90px; padding:14px 14px 100px; color:var(--rd-tinta);
+    background-color:var(--rd-fundo);
+    background-image:linear-gradient(rgba(120,180,210,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(120,180,210,.045) 1px, transparent 1px);
+    background-size:24px 24px;
+  }
+  .rd-ligada .ger-abas { background:#101F2B; box-shadow:inset 0 0 0 1px var(--rd-linha); }
+  .rd-ligada .ger-abas button { color:#93A9B8; }
+  .rd-ligada .ger-abas button[aria-selected="true"] { background:#1B3447; color:#E8F1F6; box-shadow:none; }
+  .rd-ligada button:focus-visible, .rd-ligada select:focus-visible, .rd-janela button:focus-visible { outline:2px solid #3CC8E8; outline-offset:2px; }
+  .rd { max-width:1500px; margin:0 auto; }
+  .rd button, .rd-janela button { font-family:inherit; cursor:pointer; }
+  .rd-topo { position:relative; overflow:hidden; display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--rd-painel); border:1px solid var(--rd-linha); border-radius:10px; padding:14px; }
+  .rd-onda { position:absolute; right:0; top:0; width:62%; height:100%; opacity:.3; -webkit-mask-image:linear-gradient(90deg, transparent 5%, #000 75%); mask-image:linear-gradient(90deg, transparent 5%, #000 75%); }
+  .rd-topo-txt { position:relative; min-width:0; }
+  .rd-kicker { display:flex; align-items:center; gap:7px; font-family:'IBM Plex Mono', monospace; font-size:10.5px; font-weight:600; letter-spacing:.09em; color:#8FD8EA; }
+  .rd-titulo { font-family:'Oswald', sans-serif; font-size:22px; font-weight:600; line-height:1.2; margin-top:3px; color:#E8F1F6; }
+  .rd-sub { font-size:12px; color:#A9BCC9; margin-top:3px; line-height:1.4; }
+  .rd-led { width:9px; height:9px; border-radius:50%; background:#5C7182; flex-shrink:0; }
+  .rd-led[data-cor="ok"] { background:#19C79F; box-shadow:0 0 0 3px rgba(25,199,159,.2); }
+  .rd-led[data-cor="alerta"] { background:#F0A91B; box-shadow:0 0 0 3px rgba(240,169,27,.22); }
+  .rd-led[data-cor="ruim"] { background:#EE5A5B; box-shadow:0 0 0 3px rgba(238,90,91,.24); }
+  .rd-botao { position:relative; flex-shrink:0; border:none; border-radius:8px; background:#3CC8E8; color:#06202B; font-size:13px; font-weight:700; padding:11px 13px; }
+  .rd-prazo { display:flex; gap:8px; margin-top:8px; padding:9px 12px; border-radius:8px; background:#101F2B; border:1px solid var(--rd-linha); font-size:12.5px; line-height:1.45; color:#C3D3DD; }
+  .rd-prazo[data-cor="alerta"] { border-color:rgba(240,169,27,.55); }
+  .rd-prazo[data-cor="ruim"] { border-color:rgba(238,90,91,.6); color:#FBE3E3; }
+  .rd-barra { display:flex; align-items:center; gap:8px; margin:12px 0; scroll-margin-top:8px; }
+  .rd-abas { display:flex; flex:1; min-width:0; border-bottom:1px solid var(--rd-linha); }
+  .rd-abas button { flex:1; background:none; border:none; border-bottom:2px solid transparent; margin-bottom:-1px; color:#93A9B8; font-size:13.5px; font-weight:600; padding:10px 4px; }
+  .rd-abas button[aria-selected="true"] { color:#E8F1F6; border-bottom-color:#3CC8E8; }
+  .rd-periodo { background:#101F2B; color:#E8F1F6; border:1px solid var(--rd-linha); border-radius:8px; padding:9px 8px; font-size:13px; font-family:inherit; }
+  .rd-kpis { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+  .rd-kpi { position:relative; display:flex; flex-direction:column; text-align:left; background:var(--rd-painel); border:1px solid var(--rd-linha); border-radius:10px; padding:12px 12px 11px; color:inherit; min-width:0; }
+  .rd-kpi::before { content:""; position:absolute; left:12px; top:-1px; width:26px; height:3px; border-radius:0 0 3px 3px; background:var(--c); }
+  .rd-kpi-r { font-size:12px; color:#A9BCC9; }
+  .rd-kpi-v { font-family:'Oswald', sans-serif; font-size:27px; font-weight:600; line-height:1.25; color:#F3F8FB; white-space:nowrap; }
+  .rd-kpi-v small { font-size:15px; font-weight:500; color:#A9BCC9; }
+  .rd-kpi-s { font-size:11.5px; color:#93A9B8; line-height:1.35; }
+  .rd-nota { font-size:11.5px; color:#93A9B8; line-height:1.5; margin:9px 2px 0; }
+  .rd-grade { margin-top:10px; }
+  .rd-cartao { position:relative; background:var(--rd-painel); border:1px solid var(--rd-linha); border-radius:10px; padding:14px 12px 12px; margin-bottom:10px; }
+  .rd-cartao h3 { font-family:'Oswald', sans-serif; font-size:15px; font-weight:600; letter-spacing:.02em; margin:0 0 9px; color:#E8F1F6; }
+  .rd-avisos { list-style:none; display:flex; flex-direction:column; gap:10px; }
+  .rd-avisos li { display:flex; gap:9px; font-size:13px; line-height:1.5; color:#C3D3DD; }
+  .rd-avisos b { color:#F3F8FB; }
+  .rd-legenda { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11.5px; color:#A9BCC9; margin-bottom:8px; }
+  .rd-legenda span, .rd-origens div { display:inline-flex; align-items:center; gap:5px; }
+  .rd i, .rd-janela i { display:inline-block; width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+  .rd i.q, .rd-janela i.q { border-radius:2px; }
+  .rd i.oca { background:none; box-shadow:inset 0 0 0 1.5px #93A9B8; }
+  .rd i.traco { width:16px; height:0; border-radius:0; border-top:1.5px dashed #C8D8E2; }
+  .rd-disp { display:block; width:100%; height:250px; touch-action:pan-y; cursor:crosshair; }
+  #rd-mira { position:absolute; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; border:2px solid #FFFFFF; pointer-events:none; }
+  .rd-leitor { min-height:40px; margin-top:8px; padding:9px 10px; border-radius:7px; background:#0B1822; font-size:12.5px; line-height:1.55; color:#C3D3DD; }
+  .rd-leitor b { color:#F3F8FB; }
+  .rd-link { background:none; border:none; color:#6FD9F0; font-size:12.5px; font-weight:700; padding:5px 0; margin:-5px 0 -5px 6px; text-decoration:underline; text-underline-offset:3px; }
+  .rd-cab { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+  .rd-cab h3 { margin:0; }
+  .rd-troca { display:flex; background:#0B1822; border-radius:8px; padding:3px; }
+  .rd-troca button { border:none; background:none; color:#93A9B8; font-size:12px; font-weight:600; padding:7px 9px; border-radius:6px; }
+  .rd-troca button[aria-selected="true"] { background:#1F3B50; color:#F3F8FB; }
+  .rd-mapa, .rd-disp { -webkit-tap-highlight-color:transparent; }
+  .rd-mapa { cursor:pointer; min-height:60px; }
+  .rd-mapa svg { display:block; max-width:100%; }
+  .rd-eixo { font-family:'IBM Plex Mono', monospace; font-size:10px; fill:#93A9B8; }
+  .rd-fatias { display:flex; gap:2px; height:9px; margin-bottom:9px; }
+  .rd-fatias span { border-radius:3px; min-width:3px; }
+  .rd-origens { display:grid; gap:5px; font-size:12.5px; color:#C3D3DD; margin-bottom:11px; }
+  .rd-origens div { display:flex; }
+  .rd-origens span { flex:1; }
+  .rd-origens b { color:#F3F8FB; font-weight:600; }
+  .rd-origens em { font-style:normal; color:#93A9B8; width:38px; text-align:right; }
+  .rd-mais { display:block; width:100%; margin-top:10px; background:none; border:1px solid var(--rd-linha); border-radius:8px; color:#8FD8EA; font-size:13px; font-weight:600; padding:12px; }
+  .rd-chips { display:flex; gap:7px; overflow-x:auto; margin:0 -14px 10px; padding:2px 14px; scrollbar-width:none; }
+  .rd-chips::-webkit-scrollbar { display:none; }
+  .rd-chips button { flex-shrink:0; border:1px solid var(--rd-linha); background:#101F2B; color:#C3D3DD; border-radius:16px; font-size:12.5px; padding:8px 12px; }
+  .rd-chips button b { color:#93A9B8; font-weight:600; margin-left:2px; }
+  .rd-chips button[aria-pressed="true"] { background:#3CC8E8; border-color:#3CC8E8; color:#06202B; font-weight:700; }
+  .rd-chips button[aria-pressed="true"] b { color:#0B4152; }
+  .rd-recorte { display:flex; align-items:center; gap:10px; background:#12303D; border-radius:8px; padding:8px 10px; font-size:12.5px; margin-bottom:9px; }
+  .rd-recorte span { flex:1; }
+  .rd-dia { display:flex; align-items:baseline; gap:6px; font-size:12px; color:#93A9B8; padding:12px 2px 6px; }
+  .rd-dia:first-child { padding-top:2px; }
+  .rd-dia b { font-family:'Oswald', sans-serif; font-size:15px; font-weight:600; color:#E8F1F6; }
+  .rd-dia span { margin-left:auto; }
+  .rd-queda { display:grid; grid-template-columns:auto 1fr; gap:3px 10px; width:100%; text-align:left; background:var(--rd-painel); border:1px solid var(--rd-linha); border-left:4px solid var(--c); border-radius:8px; padding:10px 12px; margin-bottom:6px; color:inherit; }
+  .rd-queda-h { font-family:'IBM Plex Mono', monospace; font-size:12.5px; color:#C3D3DD; }
+  .rd-queda-d { text-align:right; font-family:'Oswald', sans-serif; font-size:16px; font-weight:600; color:#F3F8FB; line-height:1.2; }
+  .rd-queda-t { grid-column:1 / -1; font-size:13px; color:#E8F1F6; line-height:1.4; }
+  .rd-queda-s { grid-column:1 / -1; font-size:11.5px; color:#93A9B8; }
+  .rd-queda-s em { font-style:normal; color:#C9BFF7; }
+  .rd-console { background:#0A141C; border:1px solid var(--rd-linha); border-radius:10px; padding:8px 10px; }
+  .rd-console-cab { display:flex; justify-content:space-between; font-size:11px; color:#93A9B8; padding:0 0 4px; border-bottom:1px solid var(--rd-linha); }
+  .rd-reg { display:flex; align-items:center; gap:8px; width:100%; min-height:38px; background:none; border:none; border-bottom:1px solid rgba(140,190,220,.09); padding:7px 0; text-align:left; color:#D5E2EA; font-size:12.5px; }
+  .rd-reg-h, .rd-reg-v { font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:#93A9B8; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .rd-reg-n { flex:1; min-width:0; line-height:1.35; }
+  .rd-reg-v { color:#C3D3DD; }
+  .rd-vazio { display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; padding:44px 18px; font-size:13px; line-height:1.55; color:#A9BCC9; }
+  .rd-vazio b { font-size:15px; color:#E8F1F6; }
+  .rd-vazio .rd-botao { margin-top:8px; padding:13px 22px; font-size:14px; }
+
+  .modal-box.rd-janela { background:#0F1D28; color:#E8F1F6; --rd-linha:rgba(140,190,220,.17); }
+  .rd-janela .modal-title { padding-right:30px; }
+  .rd-janela .modal-close { color:#A9BCC9; padding:6px; top:10px; right:10px; z-index:1; }
+  .rd-janela h4 { font-size:12.5px; font-weight:700; color:#8FD8EA; margin:18px 0 8px; }
+  .rd-explica { font-size:13px; line-height:1.5; color:#C3D3DD; background:#0B1822; border-left:3px solid var(--c, #3CC8E8); border-radius:0 6px 6px 0; padding:9px 11px; margin:12px 0 14px; }
+  .rd-regua { display:grid; grid-template-columns:42px 1fr 52px 56px; align-items:center; gap:8px; padding:6px 0; font-size:11.5px; color:#93A9B8; }
+  .rd-regua-b { position:relative; height:10px; border-radius:3px; overflow:visible; }
+  .rd-regua-b span { position:absolute; top:0; bottom:0; }
+  .rd-regua-b .ruim { background:rgba(220,60,61,.38); } .rd-regua-b .medio { background:rgba(240,169,27,.5); } .rd-regua-b .bom { background:rgba(0,168,136,.55); }
+  .rd-regua-b b { position:absolute; top:-4px; width:4px; height:18px; margin-left:-2px; border-radius:2px; background:#FFFFFF; box-shadow:0 0 0 2px #0F1D28; }
+  .rd-regua-v { text-align:right; color:#A9BCC9; white-space:nowrap; } .rd-regua-v b { color:#F3F8FB; font-size:14px; }
+  .rd-campos { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .rd-campos div { background:#0B1822; border-radius:7px; padding:8px 10px; min-width:0; }
+  .rd-campos span { display:block; font-size:11px; color:#93A9B8; } .rd-campos b { font-size:13px; font-weight:600; color:#F3F8FB; }
+  .rd-seq { list-style:none; }
+  .rd-seq li { position:relative; display:flex; gap:10px; align-items:flex-start; padding:0 0 12px; font-size:13px; line-height:1.35; }
+  .rd-seq li > span:first-child { width:66px; flex-shrink:0; text-align:right; font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:#8FD8EA; padding-top:1px; white-space:nowrap; }
+  .rd-seq li i { margin-top:4px; position:relative; z-index:1; }
+  .rd-seq li:not(:last-child)::after { content:""; position:absolute; left:80px; top:14px; bottom:-3px; width:1px; background:rgba(140,190,220,.3); }
+  .rd-seq small { display:block; font-size:11px; color:#93A9B8; margin-top:2px; }
+  .rd-passos { margin:4px 0 14px; padding-left:20px; font-size:13px; line-height:1.55; color:#C3D3DD; } .rd-passos li { margin-bottom:5px; }
+  .rd-lido { display:flex; flex-wrap:wrap; gap:2px 10px; align-items:baseline; background:#0B1822; border-radius:7px; padding:9px 11px; margin-top:8px; font-size:12.5px; color:#C3D3DD; }
+  .rd-lido b { color:#F3F8FB; } .rd-lido em { font-style:normal; margin-left:auto; color:#8FD8EA; }
+  .rd-lido.ruim { border-left:3px solid #EE5A5B; flex-direction:column; }
+  .rd-janela .photo-btn { background:#1F3B50; border-radius:8px; } .rd-janela .save-btn { background:#3CC8E8; color:#06202B; border-radius:8px; margin-top:14px; }
+  @media (max-width: 359px) { .rd-kpi-v { font-size:23px; } .rd-periodo { padding:9px 4px; } .rd-abas button { font-size:12.5px; } }
+  @media (min-width: 900px) and (min-height: 500px) {
+    .ger-abas { max-width:460px; }
+    main > #tab-gerador.rd-ligada { max-width:none; width:auto; margin:-20px -28px -60px; padding:20px 28px 70px; }
+    .rd-ligada .ger-abas { margin-left:auto; margin-right:auto; max-width:1500px; width:100%; }
+    .rd-ligada .ger-abas button { flex:0 0 200px; }
+    .rd-kpis { grid-template-columns:repeat(6, minmax(0, 1fr)); }
+    .rd-grade { display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:start; }
+    .rd-disp { height:340px; }
+    .rd-chips { margin-left:0; margin-right:0; padding-left:0; flex-wrap:wrap; }
+    .rd-lista:not(.rd-console) { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 1fr)); gap:0 10px; }
+    .rd-lista:not(.rd-console) .rd-dia { grid-column:1 / -1; }
+    .rd-abas button { flex:0 0 130px; }
+  }
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app-compat.js"></script>
@@ -693,6 +842,31 @@
       <button class="save-btn" id="btn-rel-ger-pdf" style="flex:1;width:auto;margin-top:0;background:#2F7DB0;">📄 PDF</button>
     </div>
     <button class="photo-btn" id="btn-rel-ger-texto" style="background:#8A8072;margin-top:8px;">💬 Mandar como texto</button>
+  </div>
+</div>
+
+<!-- (v143) REDE ELÉTRICA: importar o log do controlador -->
+<div class="modal-overlay" id="modal-rede-importar-overlay">
+  <div class="modal-box rd-janela" style="position:relative;">
+    <button class="modal-close" id="btn-close-rede-importar" aria-label="Fechar">✕</button>
+    <div class="modal-title">⬆ Importar log da rede</div>
+    <ol class="rd-passos">
+      <li>No computador ligado ao AGC 150, abra o <b>Utility Software</b> e entre em <b>Logs</b>.</li>
+      <li>Em <b>Read logs</b>, leia o <b>Alarm log</b> e salve como Excel. Repita com o <b>Event log</b>. Não clique na borracha ao lado: ela pode apagar o log.</li>
+      <li>Escolha os arquivos aqui (pode ser todos juntos). O que o app já tem não repete.</li>
+    </ol>
+    <input id="rede-arquivo" type="file" multiple style="display:none">
+    <button class="photo-btn" id="btn-rede-arquivo">📂 Escolher arquivos</button>
+    <div id="rede-importar-resultado" aria-live="polite"></div>
+    <button class="save-btn" id="btn-rede-salvar" style="display:none;">Salvar</button>
+  </div>
+</div>
+
+<!-- (v143) REDE ELÉTRICA: detalhe de um registro ou de uma queda -->
+<div class="modal-overlay" id="modal-rede-detalhe-overlay">
+  <div class="modal-box rd-janela" style="position:relative;">
+    <button class="modal-close" id="btn-close-rede-detalhe" aria-label="Fechar">✕</button>
+    <div id="rede-detalhe"></div>
   </div>
 </div>
 
@@ -1410,7 +1584,7 @@
   // Versão do app. É a MESMA string usada no cache offline e a que aparece
   // no cabeçalho - assim os dois nunca mais se desencontram (foi o que
   // aconteceu com o antigo "v6", que era texto fixo no HTML).
-  var APP_CACHE_NAME = 'registro-irrigacao-v142';
+  var APP_CACHE_NAME = 'registro-irrigacao-v143';
   (function () {
     var m = /-(v\d+)$/.exec(APP_CACHE_NAME);
     var el = document.getElementById("app-versao");
@@ -2994,7 +3168,9 @@
   function iniciarListenerGeradorAlarmes_() {
     if (geradorAlarmesListenerAtivo || !db) return;
     geradorAlarmesListenerAtivo = true;
-    db.collection("gerador_alarmes").onSnapshot(function (snapshot) {
+    // Só até "~": dali pra frente ficam os logs da rede (v143), que são baixados
+    // só por quem abre a tela "Rede elétrica".
+    db.collection("gerador_alarmes").where(firebase.firestore.FieldPath.documentId(), "<", "~").onSnapshot(function (snapshot) {
       // Só conta como "conexão ok" quando a resposta veio do SERVIDOR
       // (a primeira costuma vir do cache do celular).
       if (!snapshot.metadata.fromCache) listenerVoltou_("Histórico de alarmes");
@@ -5401,7 +5577,7 @@
     if (b2) b2.addEventListener("click", function () { switchTab("manutencao"); });
     var b3 = el.querySelector("[data-ir-bombeamento]");
     var bGer = el.querySelector("[data-ir-gerador]");
-    if (bGer) bGer.addEventListener("click", function () { switchTab("gerador"); });
+    if (bGer) bGer.addEventListener("click", function () { geradorVista = "gerador"; switchTab("gerador"); });
     if (b3) b3.addEventListener("click", function () { switchTab("bombeamento"); });
   }
 
@@ -8635,6 +8811,27 @@
         obs: m.observacao, foto: ehBase64_(m.foto) ? "(foto ainda no celular)" : urlFoto_(m.foto) };
     }));
 
+    // ---- (v143) Logs da rede elétrica (AGC 150 Mains) ----
+    resultEl.textContent = "Buscando os logs da rede...";
+    var temLogsRede = await redeEsperarDados_(8000);
+    if (temLogsRede) {
+      var logsRede = redeDados_();
+      [["Rede_Alarmes", logsRede.al], ["Rede_Eventos", logsRede.ev]].forEach(function (x) {
+        if (!x[1].length) return;
+        novaAba_(x[0], [
+          { titulo: "Data", chave: "data", largura: 12 }, { titulo: "Hora", chave: "hora", largura: 14 },
+          { titulo: "O que foi", chave: "nome", largura: 38 }, { titulo: "Código (DEIF)", chave: "txt", largura: 20 }, { titulo: "Canal", chave: "canal", largura: 8 },
+          { titulo: "U1 (V)", chave: "u1", largura: 8 }, { titulo: "U2 (V)", chave: "u2", largura: 8 }, { titulo: "U3 (V)", chave: "u3", largura: 8 },
+          { titulo: "I1 (A)", chave: "i1", largura: 8 }, { titulo: "I2 (A)", chave: "i2", largura: 8 }, { titulo: "I3 (A)", chave: "i3", largura: 8 },
+          { titulo: "Potência (kW)", chave: "p", largura: 13 }, { titulo: "Reativa (kvar)", chave: "q", largura: 13 }, { titulo: "Frequência (Hz)", chave: "f", largura: 14 },
+          { titulo: "Barramento do gerador (V)", chave: "b", largura: 24 }, { titulo: "Valor do alarme (%)", chave: "val", largura: 17 }, { titulo: "Observação", chave: "obs", largura: 30 }
+        ], x[1].map(function (r) {
+          return { data: fmtDate(r.dia), hora: r.h, nome: r.nome, txt: r.txt, canal: r.canal || "", u1: r.u[0], u2: r.u[1], u3: r.u[2], i1: r.i[0], i2: r.i[1], i3: r.i[2],
+            p: r.p, q: r.q, f: r.f / 100, b: Math.max(r.b[0], r.b[1], r.b[2]), val: r.val || "", obs: r.meia ? "Fase pela metade (medição)" : "" };
+        }));
+      });
+    }
+
     var buffer = await wb.xlsx.writeBuffer();
     var blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
     var url = URL.createObjectURL(blob);
@@ -8645,7 +8842,7 @@
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    resultEl.textContent = "Baixado! Confere na pasta de downloads.";
+    resultEl.textContent = "Baixado! Confere na pasta de downloads." + (temLogsRede ? "" : " Os logs da rede ficaram de fora: não consegui buscar agora.");
   }
 
   async function exportarEscalaExcel_(dias, rotuloSemana) {
@@ -8909,8 +9106,14 @@
 
   function renderGerador() {
     var el = document.getElementById("gerador-content");
+    document.getElementById("tab-gerador").classList.toggle("rd-ligada", geradorVista === "rede");
+    if (geradorVista === "rede") {   // (v143) tela dos logs: só redesenha se algo dela mudou
+      if (el.getAttribute("data-rd") !== redeChave_() || !el.querySelector(".rd")) renderRede_();
+      return;
+    }
+    el.removeAttribute("data-rd");
     var ordenados = geradorOrdenados_();
-    var html = '<div class="modal-sub" style="margin-bottom:12px;">Não precisa ser todo dia — registra quando for olhar o painel. O app calcula sozinho o que rodou/gastou/gerou desde a última leitura.</div>';
+    var html = abasGerador_() + '<div class="modal-sub" style="margin-bottom:12px;">Não precisa ser todo dia — registra quando for olhar o painel. O app calcula sozinho o que rodou/gastou/gerou desde a última leitura.</div>';
 
     html += '<button class="save-btn" id="btn-nova-leitura-gerador" style="background:#4C7C59;margin-top:0;">⛽ Nova Leitura do Gerador</button>';
     html += '<button class="save-btn" id="btn-abrir-alarme" style="background:#B4442E;margin-top:8px;">🚨 Registrar Alarme</button>';
@@ -9041,6 +9244,7 @@
     if (btnApagar) btnApagar.addEventListener("click", function () { apagarGerador_(btnApagar.getAttribute("data-apagar-gerador")); });
   }
   function ligarBotoesAlarmeGerador_(el) {
+    ligarAbasGerador_(el);
     document.getElementById("btn-abrir-alarme").addEventListener("click", abrirModalAlarme_);
     var btnRelGer = document.getElementById("btn-relatorio-gerador");
     if (btnRelGer) btnRelGer.addEventListener("click", abrirRelGerador_);
@@ -9298,6 +9502,1374 @@
     if (!confirm("Excluir essa leitura do gerador?")) return;
     apagarGeradorFirestore_(id);
   }
+
+  // ================= REDE ELÉTRICA: LOGS DO CONTROLADOR (v143) =================
+  // O AGC 150 Mains (DEIF) é o controlador que vigia a energia que chega da
+  // concessionária e manda o gerador entrar quando ela cai. Ele guarda só os
+  // ÚLTIMOS 500 registros de cada log (Alarm log e Event log): quando enche,
+  // apaga os mais antigos. Aqui o app lê o arquivo que o Utility Software
+  // salva, junta com o que já tinha (sem repetir) e nunca mais perde.
+  //
+  // Onde fica: na coleção "gerador_alarmes" (já liberada nas regras do
+  // Firestore), 1 documento por DIA, com ID começando por "~log_mains_".
+  //   ~log_mains_2026-12-18 -> { a: [alarmes], e: [eventos] }  (1 texto por registro)
+  //   ~log_mains_leituras   -> quais arquivos já foram lidos e de quando até quando
+  // - O "~" vem depois de letra e número na ordem dos IDs: por isso a lista de
+  //   alarmes do app lê só até "~" e o log só é baixado por quem abre esta tela.
+  // - "excluido: true" nesses documentos é de propósito: celular que ainda
+  //   estiver numa versão antiga do app ignora eles.
+  var REDE_COLECAO = "gerador_alarmes";
+  var REDE_PREFIXO = "~log_mains_";
+  var REDE_CAPACIDADE = 500;   // quantos registros cada log do controlador guarda
+  // Faixas da ANEEL (PRODIST, Módulo 8) pra rede 380/220 V, entre fases
+  var REDE_LIM = { nominal: 380, adqMin: 350, adqMax: 399, critMin: 331, critMax: 403, semTensao: 50, meiaFase: 0.65 };
+  var REDE_DIA_MS = 86400000;
+  // O gerador parado leva uns 19 s pra partir e assumir a fazenda (medido nos logs
+  // de dezembro/2026). Se a rede volta antes disso, não é falha dele: nem deu tempo.
+  var REDE_PARTIDA_MS = 25000;
+
+  // ---------- leitor do .xls antigo (formato que o Utility Software salva) ----------
+  // Feito aqui dentro, sem biblioteca, pra funcionar até sem internet do lado
+  // do painel. O arquivo é uma "caixa" (OLE2) com a planilha dentro (BIFF8).
+  function xlsPlanilhas_(buf) {
+    var dv = new DataView(buf), tam = buf.byteLength;
+    if (tam < 1536 || dv.getUint32(0) !== 0xD0CF11E0 || dv.getUint32(4) !== 0xA1B11AE1) throw new Error("não é um arquivo .xls");
+    var setor = 1 << dv.getUint16(30, true), mini = 1 << dv.getUint16(32, true);
+    var FIM = 0xFFFFFFFA;   // daqui pra cima é marca (fim da corrente, livre...), não setor
+    function posSetor(s) { return (s + 1) * setor; }
+    // tabela de alocação (FAT): qual setor vem depois de qual
+    var listaFat = [], i, j, s, guarda = 0;
+    for (i = 0; i < 109; i++) { s = dv.getUint32(76 + i * 4, true); if (s < FIM) listaFat.push(s); }
+    s = dv.getUint32(68, true);
+    while (s < FIM && guarda++ < 10000) {
+      var pd = posSetor(s);
+      for (i = 0; i < setor / 4 - 1; i++) { j = dv.getUint32(pd + i * 4, true); if (j < FIM) listaFat.push(j); }
+      s = dv.getUint32(pd + setor - 4, true);
+    }
+    var fat = [];
+    listaFat.forEach(function (sf) {
+      var p = posSetor(sf);
+      for (var k = 0; k < setor / 4; k++) fat.push(p + k * 4 + 4 <= tam ? dv.getUint32(p + k * 4, true) : 0xFFFFFFFF);
+    });
+    function corrente(ini, tabela) {
+      var r = [], x = ini, n = 0;
+      while (x < FIM && x < tabela.length && n++ <= tabela.length) { r.push(x); x = tabela[x]; }
+      return r;
+    }
+    function juntar(ini, tamanho) {
+      var secs = corrente(ini, fat), out = new Uint8Array(secs.length * setor);
+      secs.forEach(function (sec, k) {
+        var p = posSetor(sec);
+        out.set(new Uint8Array(buf, p, Math.max(0, Math.min(setor, tam - p))), k * setor);
+      });
+      return tamanho === undefined ? out : out.subarray(0, tamanho);
+    }
+    // diretório: acha a "Workbook"
+    var dir = juntar(dv.getUint32(48, true)), ddv = new DataView(dir.buffer, dir.byteOffset, dir.byteLength);
+    var raiz = null, livro = null;
+    for (i = 0; i + 128 <= dir.length; i += 128) {
+      var nl = ddv.getUint16(i + 64, true), tipo = dir[i + 66], nome = "";
+      for (j = 0; j + 2 < nl && j < 64; j += 2) nome += String.fromCharCode(ddv.getUint16(i + j, true));
+      var ent = { ini: ddv.getUint32(i + 116, true), tam: ddv.getUint32(i + 120, true) };
+      if (tipo === 5) raiz = ent;
+      if (tipo === 2 && (nome === "Workbook" || nome === "Book")) livro = livro || ent;
+    }
+    if (!livro) throw new Error("não achei a planilha dentro do .xls");
+    var d;
+    if (livro.tam >= dv.getUint32(56, true) || !raiz) d = juntar(livro.ini, livro.tam);
+    else {   // planilha pequena: fica picada na área dos "mini setores"
+      var mfBytes = juntar(dv.getUint32(60, true)), mdv = new DataView(mfBytes.buffer, mfBytes.byteOffset, mfBytes.byteLength), miniFat = [];
+      for (i = 0; i + 4 <= mfBytes.length; i += 4) miniFat.push(mdv.getUint32(i, true));
+      var area = juntar(raiz.ini), pedacos = corrente(livro.ini, miniFat);
+      d = new Uint8Array(pedacos.length * mini);
+      pedacos.forEach(function (m, k) { d.set(area.subarray(m * mini, m * mini + mini), k * mini); });
+      d = d.subarray(0, livro.tam);
+    }
+    return biffPlanilhas_(d);
+  }
+  function biffPlanilhas_(d) {
+    var v = new DataView(d.buffer, d.byteOffset, d.byteLength);
+    var u16 = function (p) { return v.getUint16(p, true); }, u32 = function (p) { return v.getUint32(p, true); };
+    function rk(x) {   // número "compactado" do Excel
+      var n;
+      if (x & 2) n = x >> 2;
+      else { var b = new DataView(new ArrayBuffer(8)); b.setUint32(4, x & 0xFFFFFFFC, true); n = b.getFloat64(0, true); }
+      return (x & 1) ? n / 100 : n;
+    }
+    var regs = [], p = 0;
+    while (p + 4 <= d.length) {
+      var t = u16(p), l = u16(p + 2);
+      if (t === 0 && l === 0) break;
+      regs.push({ t: t, p: p + 4, l: l });
+      p += 4 + l;
+    }
+    var textos = [], abas = [], porPosicao = {}, atual = null, prof = 0, base1904 = false, esperaTexto = null;
+    for (var i = 0; i < regs.length; i++) {
+      var r = regs[i], q = r.p;
+      if (r.t === 0x809) {   // começo de um bloco: vê de qual aba ele é
+        if (prof === 0) atual = porPosicao[q - 4] || null;
+        prof++;
+        continue;
+      }
+      if (r.t === 0x0A) { prof = Math.max(0, prof - 1); if (prof === 0) atual = null; continue; }
+      if (r.t === 0x22) { base1904 = u16(q) === 1; continue; }
+      if (r.t === 0x85) {   // nome da aba (só conta aba de planilha, não gráfico)
+        var n = d[q + 6], alto = d[q + 7] & 1, nm = "";
+        for (var c = 0; c < n; c++) nm += String.fromCharCode(alto ? u16(q + 8 + c * 2) : d[q + 8 + c]);
+        if (d[q + 5] === 0) { var ab = { nome: nm, linhas: [] }; abas.push(ab); porPosicao[u32(q)] = ab; }
+        continue;
+      }
+      if (r.t === 0xFC) {   // todos os textos da planilha
+        var partes = [r], k = i + 1;
+        while (k < regs.length && regs[k].t === 0x3C) { partes.push(regs[k]); k++; }
+        textos = biffTextos_(d, partes);
+        continue;
+      }
+      if (!atual || prof !== 1) continue;
+      var grava = function (lin, col, valor) { (atual.linhas[lin] = atual.linhas[lin] || [])[col] = valor; };
+      if (r.t === 0xFD) grava(u16(q), u16(q + 2), textos[u32(q + 6)] || "");
+      else if (r.t === 0x203) grava(u16(q), u16(q + 2), v.getFloat64(q + 6, true));
+      else if (r.t === 0x27E) grava(u16(q), u16(q + 2), rk(v.getInt32(q + 6, true)));
+      else if (r.t === 0xBD) {
+        var col0 = u16(q + 2), qtd = (r.l - 6) / 6;
+        for (var m = 0; m < qtd; m++) grava(u16(q), col0 + m, rk(v.getInt32(q + 6 + m * 6, true)));
+      } else if (r.t === 0x204) {   // texto escrito direto na célula
+        var nc = u16(q + 6), al = d[q + 8] & 1, tx = "";
+        for (var z = 0; z < nc; z++) tx += String.fromCharCode(al ? u16(q + 9 + z * 2) : d[q + 9 + z]);
+        grava(u16(q), u16(q + 2), tx);
+      } else if (r.t === 0x06) {    // fórmula: usa o resultado guardado
+        if (u16(q + 12) !== 0xFFFF) grava(u16(q), u16(q + 2), v.getFloat64(q + 6, true));
+        else if (d[q + 6] === 0) esperaTexto = [u16(q), u16(q + 2)];
+      } else if (r.t === 0x207 && esperaTexto) {
+        var ns = u16(q), as = d[q + 2] & 1, ts = "";
+        for (var y = 0; y < ns; y++) ts += String.fromCharCode(as ? u16(q + 3 + y * 2) : d[q + 3 + y]);
+        grava(esperaTexto[0], esperaTexto[1], ts);
+        esperaTexto = null;
+      }
+    }
+    abas.forEach(function (a) { a.base1904 = base1904; });
+    return abas;
+  }
+  // A lista de textos pode passar de um bloco pro outro no MEIO de uma palavra;
+  // quando isso acontece, o bloco seguinte começa com 1 byte dizendo se as
+  // letras dali pra frente ocupam 1 ou 2 bytes.
+  function biffTextos_(d, partes) {
+    var np = 0, p = partes[0].p + 8, fim = partes[0].p + partes[0].l, out = [];
+    var total = (d[partes[0].p + 4] | d[partes[0].p + 5] << 8 | d[partes[0].p + 6] << 16 | d[partes[0].p + 7] << 24) >>> 0;
+    function proxima() { np++; if (np >= partes.length) return false; p = partes[np].p; fim = p + partes[np].l; return true; }
+    function byte() { while (p >= fim) if (!proxima()) throw new Error("lista de textos incompleta"); return d[p++]; }
+    function pular(n) { while (n > 0) { if (p >= fim && !proxima()) return; var x = Math.min(n, fim - p); p += x; n -= x; } }
+    for (var i = 0; i < total; i++) {
+      var n = byte() | byte() << 8, fl = byte(), alto = fl & 1, runs = 0, ext = 0, s = "";
+      if (fl & 8) runs = byte() | byte() << 8;
+      if (fl & 4) ext = (byte() | byte() << 8 | byte() << 16 | byte() << 24) >>> 0;
+      for (var c = 0; c < n; c++) {
+        if (p >= fim) { if (!proxima()) throw new Error("lista de textos incompleta"); alto = d[p++] & 1; }
+        s += String.fromCharCode(alto ? (d[p] | d[p + 1] << 8) : d[p]);
+        p += alto ? 2 : 1;
+      }
+      pular(runs * 4 + ext);
+      out.push(s);
+    }
+    return out;
+  }
+  // .xlsx: usa a biblioteca de Excel que o app já carrega
+  function xlsxPlanilhas_(buf) {
+    if (typeof ExcelJS === "undefined") return Promise.reject(new Error("a biblioteca de Excel ainda não carregou - confere a internet"));
+    var wb = new ExcelJS.Workbook();
+    return wb.xlsx.load(buf).catch(function (e) {   // planilha com gráfico, por exemplo, a biblioteca não abre
+      console.warn("[rede] .xlsx:", e);
+      throw new Error("não consegui abrir essa planilha - use o arquivo que o Utility Software salva");
+    }).then(function () {
+      return wb.worksheets.map(function (ws) {
+        var aba = { nome: ws.name, linhas: [], base1904: false };
+        ws.eachRow({ includeEmpty: false }, function (row, n) {
+          var linha = [];
+          row.eachCell({ includeEmpty: false }, function (cel, c) {
+            var x = cel.value;
+            if (x && typeof x === "object" && !(x instanceof Date)) {
+              if (x.richText) x = x.richText.map(function (t) { return t.text; }).join("");
+              else if (x.result !== undefined) x = x.result;
+              else if (x.text !== undefined) x = x.text;
+            }
+            linha[c - 1] = x;
+          });
+          aba.linhas[n - 1] = linha;
+        });
+        return aba;
+      });
+    });
+  }
+
+  // ---------- planilha do DEIF -> registros ----------
+  function redePad_(n) { return (n < 10 ? "0" : "") + n; }
+  function redeHoraMs_(t) {
+    var d = new Date(t);
+    return redePad_(d.getUTCHours()) + ":" + redePad_(d.getUTCMinutes()) + ":" + redePad_(d.getUTCSeconds()) + "." + String(d.getUTCMilliseconds()).padStart(3, "0");
+  }
+  function redeDia_(t) { return new Date(t).toISOString().slice(0, 10); }
+  function redeIso_(t) { return redeDia_(t) + "T" + redeHoraMs_(t); }
+  function redeDeIso_(s) { return Date.parse(String(s) + (/Z$/.test(s) ? "" : "Z")); }
+  // A hora do controlador não tem fuso: é tratada como hora "de parede" o tempo todo.
+  function redeAgora_() {
+    var d = new Date();
+    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds(), d.getMilliseconds());
+  }
+  function redeDataCelula_(v, base1904) {
+    if (v instanceof Date) return Math.round(v.getTime());
+    if (typeof v === "number" && isFinite(v)) return Math.round((v + (base1904 ? 1462 : 0) - 25569) * REDE_DIA_MS);
+    var s = String(v || "").trim(), m;
+    m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2}):(\d{2})(?:[.,](\d{1,6}))?/.exec(s);
+    if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6], Math.round(+("0." + (m[7] || 0)) * 1000));
+    m = /^(\d{2})\/(\d{2})\/(\d{4})[ T](\d{1,2}):(\d{2}):(\d{2})(?:[.,](\d{1,6}))?/.exec(s);
+    if (m) return Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +m[6], Math.round(+("0." + (m[7] || 0)) * 1000));
+    return NaN;
+  }
+  function redeTexto_(s) { return String(s === undefined || s === null ? "" : s).replace(/\|/g, "/").replace(/\s+/g, " ").trim(); }
+  function redeNum_(v) { var n = Number(v); return isFinite(n) ? String(Math.round(n * 100) / 100) : "0"; }
+  // A ordem das colunas no texto guardado (depois da hora e do nome). NÃO mudar a
+  // ordem: é por ela que o app sabe que um registro já existe e não repete.
+  var REDE_COLUNAS = ["channel", "ppower", "qpower", "pf", "mainsu1", "mainsu2", "mainsu3", "mainsi1", "mainsi2", "mainsi3", "mainsf",
+    "busu1", "busu2", "busu3", "busf", "df/dt", "vector", "alarmvalue"];
+  var REDE_EH_EVENTO = /^(MAINS (OK|FAILURE)|[MTG]B (ON|OFF)|Ack\. alarm|Clear alarm|.* MODE|Auto start\/stop|Remote comm)/i;
+  var REDE_EH_MAINS = /^(M (U|f|I|P|S|Q)|MAINS|MB\b)/;
+
+  // Lê uma aba e devolve { tipo: "a" | "e", regs: [{ t, dia, s }] } ou null se não for log
+  function redeLerAba_(aba) {
+    var cab = null, lin0 = -1;
+    for (var i = 0; i < Math.min(aba.linhas.length, 12) && !cab; i++) {
+      var mapa = {};
+      (aba.linhas[i] || []).forEach(function (c, k) { if (typeof c === "string") mapa[c.toLowerCase().replace(/\s+/g, "")] = k; });
+      if (mapa.timestamp !== undefined && mapa.text !== undefined) { cab = mapa; lin0 = i; }
+    }
+    if (!cab) return null;
+    var regs = [], evento = false, mains = false;
+    for (i = lin0 + 1; i < aba.linhas.length; i++) {
+      var l = aba.linhas[i];
+      if (!l || l[cab.timestamp] === undefined || l[cab.timestamp] === "") continue;
+      var t = redeDataCelula_(l[cab.timestamp], aba.base1904), txt = redeTexto_(l[cab.text]);
+      if (!isFinite(t) || !txt) continue;
+      if (REDE_EH_EVENTO.test(txt)) evento = true;
+      if (REDE_EH_MAINS.test(txt)) mains = true;
+      var s = [redeHoraMs_(t), txt].concat(REDE_COLUNAS.map(function (c) { return redeNum_(cab[c] === undefined ? 0 : l[cab[c]]); })).join("|");
+      regs.push({ t: t, dia: redeDia_(t), s: s });
+    }
+    if (!regs.length) return { vazio: true };
+    return { tipo: evento ? "e" : "a", mains: mains, regs: regs };
+  }
+  // ArrayBuffer de um arquivo -> [leitura]. Aceita o .xls que o Utility Software
+  // salva e também .xlsx (o mesmo log aberto e salvo de novo no Excel, ou vários juntos).
+  function redeLerArquivo_(nome, buf) {
+    var b = new Uint8Array(buf, 0, Math.min(8, buf.byteLength)), planilhas;
+    if (b[0] === 0xD0 && b[1] === 0xCF) {
+      planilhas = Promise.resolve().then(function () {
+        try { return xlsPlanilhas_(buf); } catch (e) {
+          console.error("[rede] .xls:", e);
+          throw new Error("o arquivo está com defeito ou veio pela metade - salve de novo no Utility Software");
+        }
+      });
+    }
+    else if (b[0] === 0x50 && b[1] === 0x4B) planilhas = xlsxPlanilhas_(buf);
+    else return Promise.reject(new Error("não é um log do Utility Software (salve como Excel)"));
+    return planilhas.then(function (abas) {
+      var leituras = [], outro = false;
+      abas.forEach(function (aba) {
+        var r = redeLerAba_(aba);
+        if (!r || r.vazio) return;
+        if (!r.mains) { outro = true; return; }
+        leituras = leituras.concat(redeSeparar_(redeFecharLeitura_(r.tipo, r.regs, nome)));
+      });
+      if (!leituras.length) {
+        throw new Error(outro ? "esse log parece ser de outro controlador (não tem registro da rede / Mains)"
+          : "não achei a tabela do log (colunas TimeStamp e Text)");
+      }
+      return leituras;
+    });
+  }
+  function redeFecharLeitura_(tipo, regs, arquivo) {
+    var ini = Infinity, fim = -Infinity;
+    regs.forEach(function (r) { if (r.t < ini) ini = r.t; if (r.t > fim) fim = r.t; });
+    return { tipo: tipo, arquivo: arquivo, n: regs.length, cheia: regs.length >= REDE_CAPACIDADE, ini: ini, fim: fim, regs: regs };
+  }
+  // Arquivo com MAIS de 500 eventos não saiu direto do controlador: é uma junção
+  // de várias leituras. Um dia inteiro sem nenhum evento ali é buraco entre elas.
+  function redeSeparar_(L) {
+    if (L.tipo !== "e" || L.n <= REDE_CAPACIDADE) return [L];
+    var regs = L.regs.slice().sort(function (a, b) { return a.t - b.t; }), partes = [[]];
+    regs.forEach(function (r, i) {
+      if (i && r.t - regs[i - 1].t > REDE_DIA_MS) partes.push([]);
+      partes[partes.length - 1].push(r);
+    });
+    return partes.map(function (p) { var x = redeFecharLeitura_(L.tipo, p, L.arquivo); x.cheia = true; return x; });
+  }
+
+  // ---------- registro guardado (texto) -> objeto ----------
+  // Cada código do controlador vira nome em português, um "tipo" (k) e um grupo
+  // de filtro. Código que o app não conhece aparece como está.
+  function redeTraduz_(tipo, txt) {
+    var m, est = function (n) { return n && n !== "1" ? " (" + n + "º estágio)" : ""; };
+    if (tipo === "a") {
+      if ((m = /^M U<+ ?(\d)?$/.exec(txt))) return { k: "baixa", nome: "Tensão baixa" + est(m[1]) };
+      if ((m = /^M U>+ ?(\d)?$/.exec(txt))) return { k: "alta", nome: "Tensão alta" + est(m[1]) };
+      if ((m = /^M f<+ ?(\d)?$/.exec(txt))) return { k: "outro", nome: "Frequência baixa" + est(m[1]) };
+      if ((m = /^M f>+ ?(\d)?$/.exec(txt))) return { k: "outro", nome: "Frequência alta" + est(m[1]) };
+      if ((m = /^-P>+ ?(\d)?$/.exec(txt))) return { k: "outro", nome: "Potência voltando pra rede" + est(m[1]) };
+      if (/^MB sync/i.test(txt)) return { k: "outro", nome: "Disjuntor da rede não sincronizou" };
+      if (/^TB sync/i.test(txt)) return { k: "outro", nome: "Disjuntor do gerador não sincronizou" };
+      return { k: "outro", nome: txt };
+    }
+    if (txt === "MAINS FAILURE") return { k: "queda", nome: "Rede caiu" };
+    if (txt === "MAINS OK") return { k: "ok", nome: "Rede normal" };
+    if (txt === "MB ON") return { k: "mb", on: true, nome: "Disjuntor da rede ligou" };
+    if (txt === "MB OFF") return { k: "mb", on: false, nome: "Disjuntor da rede desligou" };
+    if (txt === "TB ON") return { k: "tb", on: true, nome: "Gerador assumiu (disjuntor ligou)" };
+    if (txt === "TB OFF") return { k: "tb", on: false, nome: "Gerador saiu (disjuntor desligou)" };
+    if ((m = /^Auto start\/stop (on|off)$/i.exec(txt))) {
+      return { k: "prog", on: m[1].toLowerCase() === "on", nome: m[1].toLowerCase() === "on" ? "Ordem pro gerador entrar" : "Ordem pro gerador sair" };
+    }
+    if ((m = /^(.*) MODE$/.exec(txt))) {
+      return { k: "modo", nome: "Painel em modo " + ({ "AUTO": "automático", "SEMI-AUTO": "semiautomático", "MAN": "manual", "MANUAL": "manual", "TEST": "teste", "BLOCK": "bloqueado" }[m[1]] || m[1].toLowerCase()) };
+    }
+    if ((m = /^Remote comm\. ([MT])B (On|Off)$/i.exec(txt))) {
+      return { k: "modo", nome: "Comando remoto: " + (/on/i.test(m[2]) ? "ligar" : "desligar") + " disjuntor " + (m[1].toUpperCase() === "M" ? "da rede" : "do gerador") };
+    }
+    if (/^Ack\. alarm$/i.test(txt)) return { k: "ack", nome: "Alarme reconhecido" };
+    if (/^Clear alarm$/i.test(txt)) return { k: "fimal", nome: "Alarme terminou" };
+    return { k: "modo", nome: txt };
+  }
+  function redeAbrir_(dia, tipo, s) {
+    var p = String(s).split("|"), t = redeDeIso_(dia + "T" + p[0]);
+    if (!isFinite(t) || p.length < 3) return null;
+    var n = function (i) { return Number(p[i]) || 0; };
+    var r = { t: t, dia: dia, h: p[0], tipo: tipo, txt: p[1], canal: n(2), p: n(3), q: n(4), pf: n(5), u: [n(6), n(7), n(8)], i: [n(9), n(10), n(11)], f: n(12),
+      b: [n(13), n(14), n(15)], bf: n(16), df: n(17), vet: n(18), val: n(19) };
+    var tr = redeTraduz_(tipo, r.txt);
+    r.k = tr.k; r.nome = tr.nome; r.on = tr.on;
+    var ord = r.u.slice().sort(function (a, b) { return a - b; });
+    r.min = ord[0]; r.max = ord[2];
+    // "fase pela metade": uma leitura inteira e duas com cerca de metade. Se a
+    // fazenda estava ligada e a corrente continuou igual nas três fases, a rede
+    // estava inteira: o defeito é na MEDIÇÃO (L1). Corrente zerada numa fase é
+    // falta de fase de verdade.
+    r.semTensao = r.max < REDE_LIM.semTensao;
+    r.meia = !r.semTensao && ord[1] / r.max < REDE_LIM.meiaFase;
+    var iMax = Math.max(r.i[0], r.i[1], r.i[2]), iMin = Math.min(r.i[0], r.i[1], r.i[2]);
+    r.carga = iMax >= 20 ? (iMin / iMax >= 0.8 ? "igual" : (iMin / iMax < 0.4 ? "falta" : "torta")) : "";
+    return r;
+  }
+  function redeFaixa_(v) {
+    if (v < REDE_LIM.critMin || v > REDE_LIM.critMax) return "critica";
+    return v < REDE_LIM.adqMin || v > REDE_LIM.adqMax ? "precaria" : "adequada";
+  }
+
+  // ---------- cobertura: de quando até quando existe log ----------
+  // Junta as leituras que se encostam. Sobra buraco quando o controlador encheu
+  // (500 registros) e apagou os antigos antes de alguém baixar.
+  function redeCobertura_(leituras, tipo) {
+    var L = leituras.filter(function (x) { return x.tipo === tipo && x.fim >= x.ini; }).sort(function (a, b) { return a.ini - b.ini; });
+    var trechos = [];
+    L.forEach(function (x) {
+      var u = trechos[trechos.length - 1];
+      if (u && (x.ini <= u.fim || !x.cheia)) u.fim = Math.max(u.fim, x.fim);
+      else trechos.push({ ini: x.ini, fim: x.fim });
+    });
+    return trechos;
+  }
+  // Até quando dá pra esperar pra baixar o próximo log sem perder nada: no ritmo
+  // da última leitura cheia, quanto tempo levam 500 registros.
+  function redePrazo_(leituras) {
+    var prazo = null;
+    ["a", "e"].forEach(function (tipo) {
+      var L = leituras.filter(function (x) { return x.tipo === tipo; }).sort(function (a, b) { return b.fim - a.fim; })[0];
+      if (!L || !L.cheia || L.fim <= L.ini) return;
+      var dura = (L.fim - L.ini) * REDE_CAPACIDADE / Math.max(L.n, REDE_CAPACIDADE);
+      if (!prazo || L.fim + dura < prazo.ate) prazo = { ate: L.fim + dura, dias: dura / REDE_DIA_MS, tipo: tipo };
+    });
+    return prazo;
+  }
+
+  // ---------- análise: quedas e de onde veio a energia ----------
+  // MB = disjuntor da rede · TB = disjuntor do gerador. Com os dois a gente sabe
+  // a todo momento quem estava alimentando a fazenda.
+  function redeEstado_(mb, tb, prog) {
+    if (mb === null) return "nd";   // não dá pra saber
+    if (mb) return "rede";
+    if (tb) return prog ? "prog" : "ger";
+    return "sem";
+  }
+  function redeIndice_(regs, t) {   // posição do primeiro registro com hora >= t (lista em ordem)
+    var a = 0, b = regs.length;
+    while (a < b) { var m = (a + b) >> 1; if (regs[m].t < t) a = m + 1; else b = m; }
+    return a;
+  }
+  function redeAnalisar_(regs, leituras) {
+    var ev = regs.filter(function (r) { return r.tipo === "e"; }), al = regs.filter(function (r) { return r.tipo === "a"; });
+    var cobE = redeCobertura_(leituras, "e"), cobA = redeCobertura_(leituras, "a");
+    if (!cobE.length && ev.length) cobE = [{ ini: ev[0].t, fim: ev[ev.length - 1].t }];
+    if (!cobA.length && al.length) cobA = [{ ini: al[0].t, fim: al[al.length - 1].t }];
+    // O log de alarmes acaba no último alarme, mas o de eventos continua: se nele não
+    // aparece nenhum "Ack" depois, é porque não houve alarme (e não que falta registro).
+    cobA.forEach(function (c) {
+      cobE.forEach(function (x) {
+        if (x.ini > c.fim || x.fim <= c.fim) return;
+        for (var i = redeIndice_(ev, c.fim + 1); i < ev.length && ev[i].t <= x.fim; i++) if (ev[i].k === "ack") return;
+        c.fim = x.fim;
+      });
+    });
+    var trechos = [], quedas = [];
+    cobE.forEach(function (c) {
+      var es = ev.filter(function (r) { return r.t >= c.ini && r.t <= c.fim; });
+      function antes(k, padrao) {   // antes do primeiro comando, o estado era o contrário dele
+        for (var i = 0; i < es.length; i++) if (es[i].k === k) return es[i].on ? 0 : 1;
+        return padrao;
+      }
+      var comCorrente = es.some(function (r) { return Math.max(r.i[0], r.i[1], r.i[2]) > 5; });
+      var mb = antes("mb", comCorrente ? 1 : null), tb = antes("tb", 0), prog = antes("prog", 0);
+      var t = c.ini, est = redeEstado_(mb, tb, prog);
+      function fecha(ate) {
+        if (ate <= t) return;
+        var u = trechos[trechos.length - 1];
+        if (u && u.est === est && u.fim === t) u.fim = ate; else trechos.push({ ini: t, fim: ate, est: est });
+      }
+      var emQueda = null;
+      es.forEach(function (r, i) {
+        if (r.k === "queda") {
+          emQueda = { t: r.t, rec: r, i: i, mb: mb, tb: tb, prog: prog, es: es, cobFim: c.fim };
+          quedas.push(emQueda);
+        } else if (r.k === "ok") {
+          if (emQueda && emQueda.fim === undefined) emQueda.fim = r.t;
+          else { r.osc = true; r.nome = "Rede oscilou e voltou ao normal"; }   // saiu do limite e voltou antes de virar queda
+        }
+        if (r.k === "mb" || r.k === "tb" || r.k === "prog") {
+          fecha(r.t);
+          if (r.k === "mb") mb = r.on ? 1 : 0;
+          if (r.k === "tb") tb = r.on ? 1 : 0;
+          if (r.k === "prog") prog = r.on ? 1 : 0;
+          // depois da ordem de sair, o gerador ainda segura a fazenda uns segundos
+          // até passar pra rede: esse finalzinho continua sendo "programado"
+          var fimProg = r.k === "prog" && !prog && est === "prog";
+          t = Math.max(t, r.t);
+          if (!fimProg) est = redeEstado_(mb, tb, prog);
+        }
+      });
+      fecha(c.fim);
+    });
+
+    quedas.forEach(function (q) {
+      q.aberta = q.fim === undefined;            // o log acabou antes de a rede voltar
+      if (q.aberta) q.fim = q.cobFim;
+      q.dur = q.fim - q.t;
+      var depois = q.es.slice(q.i + 1), off = null, volta = null, ger = null, j;
+      if (!q.mb) q.efeito = q.tb ? "jaGerador" : "jaSem";
+      else {
+        for (j = 0; j < depois.length && !off; j++) if (depois[j].k === "mb" && !depois[j].on && depois[j].t <= q.fim + 3000) off = depois[j];
+        if (!off) q.efeito = "piscou";
+        else {
+          for (j = 0; j < depois.length && !volta; j++) if (depois[j].k === "mb" && depois[j].on && depois[j].t >= off.t) volta = depois[j];
+          var ate = volta ? volta.t : q.cobFim;
+          depois.forEach(function (r) { if (!ger && r.k === "tb" && r.on && r.t >= off.t && r.t <= ate) ger = r; });
+          if (ger) { q.efeito = "gerador"; q.tGer = ger.t - off.t; }
+          else { q.semLuz = ate - off.t; q.efeito = volta && q.semLuz < REDE_PARTIDA_MS ? "rapida" : "sem"; }
+          q.volta = volta ? volta.t : null;
+        }
+      }
+      // pior leitura durante a queda (os dois logs juntos)
+      q.uMin = null; q.uMax = null; q.meia = false;
+      for (var n = redeIndice_(regs, q.t); n < regs.length && regs[n].t <= q.fim; n++) {
+        var r = regs[n];
+        if (r.semTensao) continue;
+        if (r.meia) { q.meia = true; continue; }
+        if (q.uMin === null || r.min < q.uMin) q.uMin = r.min;
+        if (q.uMax === null || r.max > q.uMax) q.uMax = r.max;
+      }
+      q.causa = q.rec.max >= 400 ? "alta" : "baixa";
+      q.fimSeq = Math.max(q.fim, q.volta || 0);   // até onde vai a sequência de eventos na tela
+      q.es = null;
+    });
+
+    // quanto tempo cada alarme durou: "Ack" abre e "Clear" fecha, pelo canal
+    var aberto = {}, nomeCanal = {};
+    al.forEach(function (r) { nomeCanal[r.canal] = r.nome; });
+    var porHora = {};
+    al.forEach(function (r) { porHora[r.canal + "_" + r.t] = r; });
+    ev.forEach(function (r) {
+      if (r.k === "ack") aberto[r.canal] = r;
+      if (r.k === "ack" || r.k === "fimal") {
+        r.nome = (r.k === "ack" ? "Alarme reconhecido" : "Alarme terminou") +
+          (nomeCanal[r.canal] ? ": " + nomeCanal[r.canal].toLowerCase() : " (canal " + r.canal + ")");
+      }
+      if (r.k === "fimal" && aberto[r.canal]) {
+        var a = porHora[r.canal + "_" + aberto[r.canal].t];
+        if (a) a.durou = r.t - a.t;
+        delete aberto[r.canal];
+      }
+    });
+    var prova = { igual: 0, falta: 0 };
+    regs.forEach(function (r) { if (r.meia && prova[r.carga] !== undefined) prova[r.carga]++; });
+    return { regs: regs, ev: ev, al: al, cobE: cobE, cobA: cobA, prova: prova, trechos: trechos, quedas: quedas, prazo: redePrazo_(leituras) };
+  }
+
+  // Números de um período [ini, fim)
+  function redeResumo_(A, ini, fim) {
+    var dentro = function (r) { return r.t >= ini && r.t < fim; };
+    var sobra = function (a, b) { return Math.max(0, Math.min(b, fim) - Math.max(a, ini)); };
+    var al = A.al.filter(dentro), quedas = A.quedas.filter(dentro);
+    var R = { al: al, quedas: quedas, baixa: 0, alta: 0, uMin: null, uMax: null, meia: 0, horas: [], foraMs: 0, foraMeia: 0, maior: null,
+      tempo: { rede: 0, prog: 0, ger: 0, sem: 0, nd: 0 }, naRede: 0, assumiu: 0, naoAssumiu: 0, rapidas: 0, somaGer: 0, nSem: 0 };
+    for (var h = 0; h < 24; h++) R.horas.push(0);
+    al.forEach(function (r) {
+      if (r.meia) R.meia++;
+      if (r.k !== "baixa" && r.k !== "alta") return;
+      R[r.k]++;
+      R.horas[new Date(r.t).getUTCHours()]++;
+      if (r.meia || r.semTensao) return;
+      if (r.k === "baixa" && (!R.uMin || r.min < R.uMin.min)) R.uMin = r;
+      if (r.k === "alta" && (!R.uMax || r.max > R.uMax.max)) R.uMax = r;
+    });
+    quedas.forEach(function (q) {
+      if (q.mb) R.naRede++;
+      if (q.efeito === "gerador") { R.assumiu++; R.somaGer += q.tGer; }
+      if (q.efeito === "sem") R.naoAssumiu++;
+      if (q.efeito === "rapida") R.rapidas++;
+      if (!R.maior || q.dur > R.maior.dur) R.maior = q;
+      R.foraMs += q.dur;
+      if (q.meia) R.foraMeia += q.dur;
+    });
+    A.trechos.forEach(function (s) {
+      var d = sobra(s.ini, s.fim);
+      if (!d) return;
+      R.tempo[s.est] += d;
+      if (s.est === "sem") R.nSem++;
+    });
+    R.tempoTotal = R.tempo.rede + R.tempo.prog + R.tempo.ger + R.tempo.sem;
+    R.mediaGer = R.assumiu ? R.somaGer / R.assumiu : null;
+    // as 5 horas seguidas com mais alarmes (pode virar a meia-noite)
+    var tot = R.baixa + R.alta, melhor = null;
+    for (h = 0; h < 24 && tot; h++) {
+      var s = 0;
+      for (var k = 0; k < 5; k++) s += R.horas[(h + k) % 24];
+      if (!melhor || s > melhor.n) melhor = { h: h, n: s, pct: s / tot };
+    }
+    R.pico = melhor;
+    return R;
+  }
+
+  // ---------- dados no Firestore ----------
+  var geradorVista = "gerador";   // o que a aba Gerador mostra: "gerador" (leituras) ou "rede" (logs)
+  var redeListenerAtivo = false, redeCarregou = false, redeErro_ = "";
+  var redeDias = {}, redeLeituras = [], redeBase = null, redeVersao = 0;
+  var redeMeta = { cache: true, pendente: false };
+  var redeTela = { aba: "painel", periodo: "", mapa: "alarmes", filtro: "principais", dia: "", hora: null, quedas: "todas", limite: 60, limiteDias: 35 };
+
+  // Só liga quando alguém abre a "Rede elétrica": os outros celulares não gastam
+  // internet nem a cota do Firebase baixando log.
+  function iniciarListenerRede_() {
+    if (redeListenerAtivo) return;
+    redeListenerAtivo = true;
+    // espera o login do app terminar: quem abre a tela rápido demais seria recusado
+    iniciarFirebase_().then(function (pronto) {
+      if (pronto !== true || !db) {
+        redeListenerAtivo = false;
+        redeErro_ = "o Firebase não conectou";
+        redeVersao++;
+        redeMudou_();
+        return;
+      }
+      escutarLogsRede_();
+    });
+  }
+  function escutarLogsRede_() {
+    var ID = firebase.firestore.FieldPath.documentId();
+    db.collection(REDE_COLECAO).where(ID, ">=", REDE_PREFIXO).where(ID, "<", REDE_PREFIXO + "~").onSnapshot(function (snapshot) {
+      if (!snapshot.metadata.fromCache) listenerVoltou_("Logs da rede");
+      var dias = {}, leituras = [];
+      snapshot.forEach(function (doc) {
+        var d = doc.data(), chave = doc.id.slice(REDE_PREFIXO.length);
+        if (chave === "leituras") {
+          Object.keys(d.leituras || {}).forEach(function (k) {
+            var x = d.leituras[k];
+            leituras.push({ tipo: x.tipo, ini: redeDeIso_(x.ini), fim: redeDeIso_(x.fim), n: x.n || 0, cheia: x.cheia === true, arquivo: x.arquivo || "", em: x.em || "" });
+          });
+        } else if (/^\d{4}-\d{2}-\d{2}$/.test(chave)) {
+          dias[chave] = { a: Array.isArray(d.a) ? d.a : [], e: Array.isArray(d.e) ? d.e : [] };
+        }
+      });
+      redeErro_ = "";
+      redeCarregou = true;
+      redeMeta = { cache: snapshot.metadata.fromCache, pendente: snapshot.metadata.hasPendingWrites };
+      redeDias = dias;
+      redeLeituras = leituras;
+      redeBase = null;
+      redeVersao++;
+      redeMudou_();
+    }, function (err) {
+      redeListenerAtivo = false;
+      redeErro_ = motivoFirestore_(err);
+      redeVersao++;
+      redeMudou_();
+      if (err && err.code === "permission-denied") return;   // tentar de novo sozinho não resolve; abrir a tela de novo tenta
+      falhaListener_("Logs da rede", REDE_COLECAO, err, iniciarListenerRede_, function () { return redeListenerAtivo; });
+    });
+  }
+  function redeMudou_() {
+    try { if (telaAtiva_("tab-gerador") && geradorVista === "rede" && !algumModalAberto_()) renderRede_(); } catch (e) { console.error("[rede]", e); }
+  }
+  // Abre os textos guardados e faz a análise (uma vez só por versão dos dados)
+  function redeDados_() {
+    if (redeBase) return redeBase;
+    var regs = [];
+    Object.keys(redeDias).sort().forEach(function (dia) {
+      ["a", "e"].forEach(function (tipo) {
+        redeDias[dia][tipo].forEach(function (s) {
+          var r = redeAbrir_(dia, tipo, s);
+          if (r) { r.ordem = regs.length; regs.push(r); }
+        });
+      });
+    });
+    regs.sort(function (a, b) { return (a.t - b.t) || (a.ordem - b.ordem); });
+    regs.forEach(function (r, i) { r.n = i; });
+    redeBase = redeAnalisar_(regs, redeLeituras);
+    redeBase.quedas.forEach(function (q, i) { q.n = i; });
+    return redeBase;
+  }
+  // O que desse arquivo o app ainda não tem
+  function redeNovos_(leituras) {
+    var tem = {}, porDia = {}, novos = 0, total = 0;
+    Object.keys(redeDias).forEach(function (dia) {
+      ["a", "e"].forEach(function (tipo) { redeDias[dia][tipo].forEach(function (s) { tem[tipo + dia + s] = true; }); });
+    });
+    leituras.forEach(function (L) {
+      L.novos = 0;
+      L.regs.forEach(function (r) {
+        total++;
+        var k = L.tipo + r.dia + r.s;
+        if (tem[k]) return;
+        tem[k] = true;
+        L.novos++;
+        novos++;
+        porDia[r.dia] = porDia[r.dia] || { a: [], e: [] };
+        porDia[r.dia][L.tipo].push(r.s);
+      });
+    });
+    return { porDia: porDia, novos: novos, total: total };
+  }
+  // Grava. O arrayUnion junta com o que já está lá e não deixa repetir, mesmo que
+  // dois celulares importem o mesmo arquivo ao mesmo tempo ou sem internet.
+  function redeGravar_(leituras) {
+    if (!db) return Promise.reject(new Error("o Firebase ainda não carregou - tente de novo em instantes"));
+    var FV = firebase.firestore.FieldValue, col = db.collection(REDE_COLECAO), N = redeNovos_(leituras), lotes = [], lote = null, n = 0;
+    function escreve(id, dados) {
+      if (!lote || n >= 120) { lote = db.batch(); lotes.push(lote); n = 0; }
+      dados.excluido = true;   // celular em versão antiga do app não mostra (ver o começo deste bloco)
+      dados.agc = "mains";
+      dados.atualizadoEm = FV.serverTimestamp();
+      lote.set(col.doc(id), dados, { merge: true });
+      n++;
+    }
+    Object.keys(N.porDia).sort().forEach(function (dia) {
+      var x = N.porDia[dia], dados = { tipoDoc: "log_agc", dia: dia };
+      if (x.a.length) dados.a = FV.arrayUnion.apply(FV, x.a);
+      if (x.e.length) dados.e = FV.arrayUnion.apply(FV, x.e);
+      escreve(REDE_PREFIXO + dia, dados);
+    });
+    var mapa = {};
+    leituras.forEach(function (L) {
+      mapa[(L.tipo + "_" + redeIso_(L.ini) + "_" + redeIso_(L.fim)).replace(/[^\w]/g, "")] = {
+        tipo: L.tipo, ini: redeIso_(L.ini), fim: redeIso_(L.fim), n: L.n, cheia: L.cheia === true, arquivo: String(L.arquivo || "").slice(0, 120), em: todayStr()
+      };
+    });
+    escreve(REDE_PREFIXO + "leituras", { tipoDoc: "log_agc_leituras", leituras: mapa });
+    return Promise.all(lotes.map(function (b) { return b.commit(); }));
+  }
+
+  // ---------- textos ----------
+  var DIAS_REDE = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+  function redeDm_(t) { return redeDia_(t).slice(8, 10) + "/" + redeDia_(t).slice(5, 7); }
+  function redeDmh_(t) { return redeDm_(t) + " " + redeHoraMs_(t).slice(0, 5); }
+  function redeSem_(t) { return DIAS_REDE[new Date(t).getUTCDay()]; }
+  function redeDur_(ms) {
+    if (ms === null || ms === undefined || !isFinite(ms)) return "—";
+    var s = ms / 1000;
+    if (s < 59.95) return numGer_(s, 1) + " s";
+    s = Math.round(s);
+    if (s < 3600) return Math.floor(s / 60) + "min" + (s % 60 ? " " + redePad_(s % 60) + "s" : "");
+    var min = Math.round(s / 60);
+    if (min < 1440) return Math.floor(min / 60) + "h" + redePad_(min % 60);
+    return Math.floor(min / 1440) + "d " + Math.floor((min % 1440) / 60) + "h";
+  }
+  function redeV_(r) { return r.u.join(" / ") + " V"; }
+  var REDE_COR = { rede: "#00a888", prog: "#9887ef", ger: "#d28e05", sem: "#dc3c3d", baixa: "#338ced", alta: "#e76624", neutra: "#8CA2B1" };
+  var REDE_ORIGEM = { rede: "Rede", prog: "Gerador no horário programado", ger: "Gerador por queda", sem: "Sem energia" };
+  var REDE_EFEITO = {
+    gerador: { grupo: "gerador", cor: REDE_COR.ger, ic: "✓" },
+    sem: { grupo: "sem", cor: REDE_COR.sem, ic: "✕" },
+    rapida: { grupo: "rapida", cor: REDE_COR.neutra, ic: "↺" },
+    jaGerador: { grupo: "nada", cor: REDE_COR.prog, ic: "" },
+    jaSem: { grupo: "nada", cor: REDE_COR.neutra, ic: "" },
+    piscou: { grupo: "nada", cor: REDE_COR.neutra, ic: "" }
+  };
+  function redeEfeitoTxt_(q) {
+    if (q.efeito === "gerador") return "Gerador assumiu em " + redeDur_(q.tGer);
+    if (q.efeito === "sem") return "Gerador não entrou: " + redeDur_(q.semLuz) + " sem energia";
+    if (q.efeito === "rapida") return "Voltou em " + redeDur_(q.semLuz) + ", antes de dar tempo do gerador entrar";
+    if (q.efeito === "jaGerador") return q.prog ? "Fazenda já estava no gerador (horário programado)" : "Fazenda já estava no gerador";
+    if (q.efeito === "jaSem") return "Caiu de novo com a fazenda ainda desligada";
+    return "Voltou antes de desligar a fazenda";
+  }
+  function redePiorTxt_(q) {
+    if (q.causa === "alta") return "tensão alta" + (q.uMax !== null ? ", até " + q.uMax + " V" : "");
+    return "tensão baixa" + (q.uMin !== null ? ", até " + q.uMin + " V" : "");
+  }
+  function redeCorReg_(r) {
+    return { baixa: REDE_COR.baixa, alta: REDE_COR.alta, queda: REDE_COR.sem, ok: REDE_COR.rede, mb: REDE_COR.rede, tb: REDE_COR.ger, prog: REDE_COR.prog }[r.k] || REDE_COR.neutra;
+  }
+
+  function redeSinal_(r) {   // bolinha = alarme, quadrado = evento; vazado = disjuntor desligou ou medição com defeito
+    var cor = r.meia && r.tipo === "a" ? REDE_COR.neutra : redeCorReg_(r), vazado = (r.meia && r.tipo === "a") || r.on === false;
+    return '<i class="' + (r.tipo === "a" ? "" : "q") + '" style="' + (vazado ? "box-shadow:inset 0 0 0 2px " : "background:") + cor + '"></i>';
+  }
+
+  // ---------- a tela ----------
+  var REDE_PRAZO_KEY = "rede_prazo_log_v1";
+  function abasGerador_() {
+    var prazo = 0;
+    try { prazo = +(localStorage.getItem(REDE_PRAZO_KEY) || 0); } catch (e) {}
+    var avisa = prazo && geradorVista !== "rede" && redeAgora_() > prazo - 2 * REDE_DIA_MS;   // faltam 2 dias ou já passou
+    return '<div class="ger-abas" role="tablist" aria-label="O que ver na aba Gerador">' +
+      [["gerador", "⛽ Gerador"], ["rede", "⚡ Rede elétrica"]].map(function (x) {
+        return '<button type="button" role="tab" data-ger-vista="' + x[0] + '" aria-selected="' + (geradorVista === x[0]) + '">' + x[1] + (x[0] === "rede" && avisa ? ' <span class="ger-aviso" title="Hora de baixar o log do controlador">!</span>' : '') + '</button>';
+      }).join("") + '</div>';
+  }
+  function ligarAbasGerador_(el) {
+    el.querySelectorAll("[data-ger-vista]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        geradorVista = b.getAttribute("data-ger-vista");
+        renderGerador();
+      });
+    });
+  }
+  function redeChave_() { return redeVersao + "|" + window.innerWidth + "|" + JSON.stringify(redeTela); }
+
+  function renderRede_() {
+    var el = document.getElementById("gerador-content");
+    iniciarListenerRede_();
+    var corpo, B = null, P = null, R = null;
+    if (redeErro_ && !redeCarregou) {
+      corpo = redeAvisoTela_("⚠️", "Não consegui abrir os logs", "Motivo: " + escapeHtml(redeErro_) + ".");
+    } else if (!redeCarregou) {
+      corpo = '<div class="rd-vazio"><span class="rd-led" data-cor="cinza"></span><b>Carregando os registros...</b></div>';
+    } else {
+      B = redeDados_();
+      if (!B.regs.length) {
+        corpo = redeAvisoTela_("📡", "Nenhum log da rede ainda",
+          (redeMeta.cache ? "Este celular ainda não buscou na nuvem. Com internet, o que já foi importado aparece sozinho.<br>" : "") +
+          "Importe o arquivo que o Utility Software salva e o app mostra as quedas, os horários ruins e se o gerador entrou.");
+      } else {
+        P = redePeriodo_(B);
+        R = redeResumo_(B, P.ini, P.fim);
+        corpo = redeBarraHtml_(P, R) + (redeTela.aba === "quedas" ? redeQuedasHtml_(R) : redeTela.aba === "registros" ? redeRegistrosHtml_(B, P) : redePainelHtml_(B, P, R));
+      }
+    }
+    el.innerHTML = abasGerador_() + '<div class="rd">' + redeTopoHtml_(B) + corpo + '</div>';
+    el.setAttribute("data-rd", redeChave_());
+    ligarAbasGerador_(el);
+    if (B && P && redeTela.aba === "painel") redeDesenhar_(B, P, R);
+  }
+  function redeAvisoTela_(ic, titulo, texto) {
+    return '<div class="rd-vazio"><span style="font-size:34px;">' + ic + '</span><b>' + titulo + '</b><span>' + texto + '</span>' +
+      '<button type="button" class="rd-botao" data-rd-acao="importar">⬆ Importar log</button></div>';
+  }
+  function redePeriodo_(B) {
+    var D = REDE_DIA_MS, prim = Math.floor(B.regs[0].t / D) * D, fim = (Math.floor(B.regs[B.regs.length - 1].t / D) + 1) * D;
+    var p = redeTela.periodo || (fim - prim > 45 * D ? "30" : "tudo");
+    return { p: p, ini: p === "tudo" ? prim : Math.max(prim, fim - (+p) * D), fim: fim };
+  }
+  function redeOndaSvg_() {   // três senoides defasadas de 120°: a rede trifásica
+    var cores = ["#3CC8E8", "#9887ef", "#E8F1F6"], out = "";
+    for (var f = 0; f < 3; f++) {
+      var d = "";
+      for (var x = 0; x <= 360; x += 6) d += (x ? "L" : "M") + x + " " + (32 - Math.sin((x / 120 + f / 3) * 2 * Math.PI) * 25).toFixed(1);
+      out += '<path d="' + d + '" fill="none" stroke="' + cores[f] + '" stroke-width="1.5" vector-effect="non-scaling-stroke"/>';
+    }
+    return '<svg class="rd-onda" viewBox="0 0 360 64" preserveAspectRatio="none" aria-hidden="true">' + out + '</svg>';
+  }
+  function redeTopoHtml_(B) {
+    var tem = B && B.regs.length, cor = "cinza", sub = "Log do controlador que vigia a concessionária", prazo = "";
+    if (tem) {
+      var ult = B.regs[B.regs.length - 1].t, agora = redeAgora_();
+      sub = redeDmh_(B.regs[0].t) + " até " + redeDmh_(ult) + " · " + B.regs.length.toLocaleString("pt-BR") + (B.regs.length === 1 ? " registro" : " registros");
+      cor = "ok";
+      try { localStorage.setItem(REDE_PRAZO_KEY, B.prazo ? String(B.prazo.ate) : ""); } catch (e) {}
+      if (B.prazo) {
+        var passou = agora > B.prazo.ate, perto = !passou && B.prazo.ate - agora < 3 * REDE_DIA_MS;
+        cor = passou ? "ruim" : (perto ? "alerta" : "ok");
+        prazo = '<div class="rd-prazo" data-cor="' + cor + '">' + (passou
+          ? '⚠️ <span>A memória do controlador já deve ter enchido em <b>' + redeDm_(B.prazo.ate) + '</b>. Baixe o log o quanto antes pra não perder mais.</span>'
+          : '⏱ <span>Baixe o próximo log até <b>' + redeDm_(B.prazo.ate) + '</b>: no ritmo da última leitura, a memória do controlador enche em ' + pluralRel_(Math.max(1, Math.floor(B.prazo.dias)), "dia", "dias") + '.</span>') + '</div>';
+      }
+    }
+    return '<div class="rd-topo">' + redeOndaSvg_() +
+      '<div class="rd-topo-txt"><div class="rd-kicker"><span class="rd-led" data-cor="' + cor + '"></span>DEIF AGC 150 · MAINS</div>' +
+        '<div class="rd-titulo">Rede elétrica</div><div class="rd-sub">' + sub + '</div>' +
+        (redeMeta.pendente ? '<div class="rd-sub">⏳ Ainda enviando pra nuvem</div>' : '') + '</div>' +
+      '<button type="button" class="rd-botao" data-rd-acao="importar">⬆ Importar</button></div>' + prazo;
+  }
+  function redeBarraHtml_(P, R) {
+    return '<div class="rd-barra"><div class="rd-abas" role="tablist" aria-label="Telas da rede">' +
+      [["painel", "Painel"], ["quedas", "Quedas"], ["registros", "Registros"]].map(function (x) {
+        return '<button type="button" role="tab" data-rd-aba="' + x[0] + '" aria-selected="' + (redeTela.aba === x[0]) + '">' + x[1] + '</button>';
+      }).join("") + '</div>' +
+      '<select class="rd-periodo" id="rd-periodo" aria-label="Período">' +
+      [["7", "7 dias"], ["30", "30 dias"], ["90", "90 dias"], ["tudo", "Tudo"]].map(function (x) {
+        return '<option value="' + x[0] + '"' + (P.p === x[0] ? " selected" : "") + '>' + x[1] + '</option>';
+      }).join("") + '</select></div>';
+  }
+
+  // ---- Painel ----
+  function redePainelHtml_(B, P, R) {
+    function kpi(rotulo, valor, sub, cor, ir) {
+      return '<button type="button" class="rd-kpi" style="--c:' + cor + '" data-rd-ir="' + ir + '"><span class="rd-kpi-r">' + rotulo + '</span>' +
+        '<span class="rd-kpi-v">' + valor + '</span><span class="rd-kpi-s">' + sub + '</span></button>';
+    }
+    var tent = R.assumiu + R.naoAssumiu, temEv = B.ev.length > 0;
+    var html = '<div class="rd-kpis">' +
+      kpi("Quedas da rede", R.quedas.length, R.quedas.length ? R.naRede + " com a fazenda ligada nela" : "nenhuma no período", REDE_COR.sem, "quedas:todas") +
+      kpi("Rede fora do normal", R.quedas.length ? redeDur_(R.foraMs) : "0", R.maior ? "a maior: " + redeDur_(R.maior.dur) + " em " + redeDm_(R.maior.t) : "somando as quedas", REDE_COR.sem, "quedas:todas") +
+      kpi("Gerador assumiu", tent ? R.assumiu + '<small> de ' + tent + '</small>' : "—", R.assumiu ? "em média " + redeDur_(R.mediaGer) : (tent ? "não entrou nenhuma vez" : "não precisou"), REDE_COR.ger, "quedas:gerador") +
+      kpi("Sem energia", R.tempo.sem ? redeDur_(R.tempo.sem) : "0", "rede e gerador desligados", REDE_COR.sem, "quedas:todas") +
+      kpi("Tensão baixa", R.baixa, R.uMin ? "a mais baixa: " + R.uMin.min + " V" : "alarmes", REDE_COR.baixa, "registros:baixa") +
+      kpi("Tensão alta", R.alta, R.uMax ? "a mais alta: " + R.uMax.max + " V" : "alarmes", REDE_COR.alta, "registros:alta") +
+      '</div>';
+    if (temEv && B.al.length && B.cobE[0] && B.cobA[0] && B.cobE[0].ini - Math.max(B.cobA[0].ini, P.ini) > REDE_DIA_MS && B.cobE[0].ini > P.ini) {
+      html += '<div class="rd-nota">Quedas e gerador contam desde ' + redeDm_(B.cobE[0].ini) + ', quando começa o log de eventos. A tensão conta desde ' + redeDm_(Math.max(B.cobA[0].ini, P.ini)) + '.</div>';
+    }
+    var av = redeAvisos_(B, P, R);
+    html += '<div class="rd-grade"><div>';
+    if (av.length) {
+      html += '<section class="rd-cartao"><h3>O que chama atenção</h3><ul class="rd-avisos">' + av.map(function (a) {
+        return '<li><span aria-hidden="true">' + a[0] + '</span><span>' + a[1] + '</span></li>';
+      }).join("") + '</ul></section>';
+    }
+    html += '<section class="rd-cartao"><h3>Tensão em cada alarme</h3>' +
+      '<div class="rd-legenda"><span><i style="background:' + REDE_COR.baixa + '"></i>Baixa (fase mais baixa)</span><span><i style="background:' + REDE_COR.alta + '"></i>Alta (fase mais alta)</span>' +
+        (R.meia ? '<span><i class="oca"></i>Fase pela metade</span>' : '') + '<span><i class="traco"></i>380 V normal · 331 e 403 V limites críticos (ANEEL)</span></div>' +
+      '<canvas id="rd-disp" class="rd-disp" role="img" aria-label="Tensão de cada alarme ao longo do período. A lista completa está em Registros."></canvas>' +
+      '<div class="rd-leitor" id="rd-leitor-disp" aria-live="polite">Toque num ponto pra ver a leitura.</div></section>';
+    html += '</div><div><section class="rd-cartao"><div class="rd-cab"><h3>Dia e hora</h3><div class="rd-troca" role="tablist" aria-label="O que mostrar no mapa">' +
+      [["alarmes", "Alarmes"], ["energia", "Quem alimentou"]].map(function (x) {
+        return '<button type="button" role="tab" data-rd-mapa="' + x[0] + '" aria-selected="' + (redeTela.mapa === x[0]) + '">' + x[1] + '</button>';
+      }).join("") + '</div></div>' + redeLegendaMapa_(R) +
+      '<div id="rd-mapa" class="rd-mapa"></div>' +
+      '<div class="rd-leitor" id="rd-leitor-mapa" aria-live="polite">' + (redeTela.mapa === "alarmes" ? "Toque num quadrinho pra ver a hora." : "Toque numa faixa pra ver de onde vinha a energia.") + '</div>' +
+      (redeDiasMapa_(B, P) > redeTela.limiteDias ? '<button type="button" class="rd-mais" data-rd-acao="maisDias">Mostrar mais dias</button>' : '') +
+      '</section></div></div>';
+    return html;
+  }
+  // Até 5 frases curtas com o que os números mostram
+  function redeAvisos_(B, P, R) {
+    var av = [];
+    if (R.pico && R.baixa + R.alta >= 20 && R.pico.pct >= 0.35) {
+      av.push(["🕕", "<b>" + Math.round(R.pico.pct * 100) + "%</b> dos alarmes de tensão acontecem das <b>" + R.pico.h + "h às " + ((R.pico.h + 5) % 24) + "h</b>."]);
+    }
+    var tent = R.quedas.filter(function (q) { return q.efeito === "gerador" || q.efeito === "sem"; }), ultFalha = null, depois = 0;
+    tent.forEach(function (q) { if (q.efeito === "sem") { ultFalha = q; depois = 0; } else depois++; });
+    if (ultFalha) {
+      av.push(["⛽", "O gerador <b>não entrou em " + pluralRel_(R.naoAssumiu, "queda", "quedas") + "</b>, a última em " + redeDmh_(ultFalha.t) + "." +
+        (depois ? " Depois disso assumiu " + (depois === 1 ? "na única que teve" : "em todas as " + depois) + "." : "")]);
+    } else if (tent.length) av.push(["⛽", "O gerador assumiu em <b>todas as " + tent.length + " quedas</b> do período."]);
+    if (R.meia) {
+      av.push(["🔧", "<b>" + pluralRel_(R.meia, "alarme", "alarmes") + " com uma fase pela metade</b>. " +
+        (B.prova.falta ? "Em " + B.prova.falta + " a corrente sumiu numa fase: pode ter faltado fase de verdade." :
+          B.prova.igual ? "Com a fazenda ligada a corrente ficou igual nas três fases: sinal de defeito na <b>medição da L1 do AGC</b>, não na rede. Conferir fusível, bornes e cabo." :
+          "Pode ser falta de fase na rede ou defeito na medição da L1 do AGC: medir com multímetro.") +
+        (R.foraMeia ? " " + redeDur_(R.foraMeia) + " das " + redeDur_(R.foraMs) + " de rede fora do normal tiveram essa leitura." : "")]);
+    }
+    for (var i = 1; i < B.cobE.length; i++) {
+      var a = B.cobE[i - 1].fim, b = B.cobE[i].ini;
+      if (b <= P.ini || a >= P.fim) continue;
+      av.push(["⚠️", "Sem eventos de <b>" + redeDmh_(a) + " a " + redeDmh_(b) + "</b>: a memória do controlador encheu antes de alguém baixar."]);
+    }
+    return av.slice(0, 6);
+  }
+
+  // ---- mapa dia x hora ----
+  var REDE_CALOR = [[1, "#17495f", "1–2"], [3, "#1a7ea2", "3–5"], [6, "#2b9cc4", "6–10"], [11, "#56bbdf", "11–20"], [21, "#d3f2fc", "21+"]];
+  function redeCalor_(n) {
+    var c = "#182B3A";
+    REDE_CALOR.forEach(function (x) { if (n >= x[0]) c = x[1]; });
+    return c;
+  }
+  function redeLegendaMapa_(R) {
+    if (redeTela.mapa === "alarmes") {
+      return '<div class="rd-legenda"><span>Alarmes por hora:</span>' + REDE_CALOR.map(function (x) {
+        return '<span><i class="q" style="background:' + x[1] + '"></i>' + x[2] + '</span>';
+      }).join("") + '</div>';
+    }
+    var tot = R.tempoTotal, partes = ["rede", "prog", "ger", "sem"].filter(function (k) { return R.tempo[k] > 0; });
+    if (!tot) return '<div class="rd-nota">Sem log de eventos nesse período.</div>';
+    return '<div class="rd-fatias" aria-hidden="true">' + partes.map(function (k) {
+      return '<span style="flex:' + Math.max(R.tempo[k] / tot, 0.004).toFixed(4) + ' 0 0;background:' + REDE_COR[k] + '"></span>';
+    }).join("") + '</div><div class="rd-origens">' + partes.map(function (k) {
+      return '<div><i class="q" style="background:' + REDE_COR[k] + '"></i><span>' + REDE_ORIGEM[k] + '</span><b>' + redeDur_(R.tempo[k]) + '</b><em>' + redePct_(R.tempo[k] / tot) + '</em></div>';
+    }).join("") + '</div>' + (R.tempo.sem ? '<div class="rd-nota" style="margin:-4px 0 10px;">Cada traço vermelho é uma vez que ficou sem energia, mesmo que por segundos.</div>' : '');
+  }
+  function redePct_(x) { return x > 0 && x < 0.01 ? "&lt;1%" : Math.round(x * 100) + "%"; }
+
+  var redePontos = [], redeMapa = null;
+  function redeDesenhar_(B, P, R) {
+    try { redeDispersao_(P, R); } catch (e) { console.error("[rede] gráfico:", e); }
+    try { redeMapaSvg_(B, P, R); } catch (e) { console.error("[rede] mapa:", e); }
+  }
+  // Quantos dias o mapa tem. "Quem alimentou" vem do log de eventos: não adianta
+  // mostrar os dias de antes de ele começar.
+  function redeDiasMapa_(B, P) {
+    var D = REDE_DIA_MS, desde = P.ini;
+    if (redeTela.mapa === "energia" && B.cobE.length) desde = Math.max(desde, Math.floor(B.cobE[0].ini / D) * D);
+    return Math.max(1, Math.round((P.fim - desde) / D));
+  }
+  function redeTemCobertura_(cob, a, b) { return cob.some(function (c) { return c.fim > a && c.ini < b; }); }
+  function redeMapaSvg_(B, P, R) {
+    var alvo = document.getElementById("rd-mapa");
+    var W = alvo ? alvo.clientWidth : 0;
+    if (!W) return;
+    var D = REDE_DIA_MS, H = 3600000, largo = W > 560, X0 = largo ? 74 : 52, lin = largo ? 19 : 16, topo = 16, cw = (W - X0) / 24;
+    var energia = redeTela.mapa === "energia", nDias = redeDiasMapa_(B, P), mostra = Math.min(nDias, redeTela.limiteDias), alt = topo + mostra * lin + 2;
+    var s = '<svg width="' + W + '" height="' + alt + '" viewBox="0 0 ' + W + ' ' + alt + '" role="img" aria-label="Mapa de dia e hora. As mesmas informações estão em Quedas e Registros.">' +
+      '<defs><pattern id="rd-risco" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#12212D"/><line x1="0" y1="0" x2="0" y2="5" stroke="#294152" stroke-width="1.6"/></pattern></defs>';
+    for (var h = 0; h < 24; h += (cw < 26 ? 3 : 1)) s += '<text x="' + (X0 + h * cw + (cw - 2) / 2).toFixed(1) + '" y="10" text-anchor="middle" class="rd-eixo">' + h + (cw < 26 ? "h" : "") + '</text>';
+    var conta = {};
+    R.al.forEach(function (r) {
+      if (r.k !== "baixa" && r.k !== "alta") return;
+      var k = r.dia + "_" + new Date(r.t).getUTCHours();
+      conta[k] = conta[k] || { baixa: 0, alta: 0 };
+      conta[k][r.k]++;
+    });
+    for (var i = 0; i < mostra; i++) {
+      var ini = P.fim - (i + 1) * D, y = topo + i * lin, dia = redeDia_(ini);
+      s += '<text x="0" y="' + (y + lin - 6) + '" class="rd-eixo">' + redeDm_(ini) + (largo ? " " + redeSem_(ini) : "") + '</text>';
+      if (energia) {
+        s += '<rect x="' + X0 + '" y="' + (y + 1) + '" width="' + (W - X0 - 1) + '" height="' + (lin - 5) + '" fill="url(#rd-risco)"/>';
+        var px = function (t) { return X0 + (Math.max(ini, Math.min(ini + D, t)) - ini) / D * (W - X0 - 1); };
+        ["rede", "prog", "ger", "sem"].forEach(function (est) {   // o que é raro vai por cima, pra não sumir
+          B.trechos.forEach(function (tr) {
+            if (tr.est !== est || tr.fim <= ini || tr.ini >= ini + D) return;
+            var a = px(tr.ini), w = Math.max(px(tr.fim) - a, est === "rede" ? 0.3 : (est === "sem" ? 1.8 : 1.2));
+            s += '<rect x="' + a.toFixed(2) + '" y="' + (y + 1) + '" width="' + w.toFixed(2) + '" height="' + (lin - 5) + '" fill="' + REDE_COR[est] + '"/>';
+          });
+        });
+      } else {
+        for (h = 0; h < 24; h++) {
+          var c = conta[dia + "_" + h], n = c ? c.baixa + c.alta : 0, tem = n || redeTemCobertura_(B.cobA, ini + h * H, ini + (h + 1) * H);
+          s += '<rect x="' + (X0 + h * cw).toFixed(2) + '" y="' + y + '" width="' + (cw - 2).toFixed(2) + '" height="' + (lin - 2) + '" rx="2" fill="' + (tem ? redeCalor_(n) : "url(#rd-risco)") + '"' + (n ? ' data-n="' + n + '"' : '') + '/>';
+        }
+      }
+    }
+    s += '<rect id="rd-mapa-alvo" x="-20" y="-20" width="10" height="10" rx="2" fill="none" stroke="#FFFFFF" stroke-width="1.6"/></svg>';
+    alvo.innerHTML = s;
+    redeMapa = { X0: X0, lin: lin, topo: topo, cw: cw, W: W, linhas: mostra, fim: P.fim, conta: conta, B: B, P: P };
+  }
+  function redeLerMapa_(ev) {
+    var svg = document.querySelector("#rd-mapa svg"), M = redeMapa, out = document.getElementById("rd-leitor-mapa");
+    if (!svg || !M || !out) return;
+    var b = svg.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+    var i = Math.floor((y - M.topo) / M.lin);
+    if (i < 0 || i >= M.linhas || x < M.X0) return;
+    var D = REDE_DIA_MS, ini = M.fim - (i + 1) * D, h = Math.min(23, Math.floor((x - M.X0) / M.cw)), dia = redeDia_(ini);
+    var alvo = document.getElementById("rd-mapa-alvo"), rot = "<b>" + redeDm_(ini) + " " + redeSem_(ini) + "</b> · ", energia = redeTela.mapa === "energia";
+    alvo.setAttribute("x", (M.X0 + h * M.cw).toFixed(1)); alvo.setAttribute("width", (M.cw - (energia ? 0 : 2)).toFixed(1));
+    alvo.setAttribute("y", M.topo + i * M.lin); alvo.setAttribute("height", M.lin - (energia ? 3 : 2));
+    if (energia) {
+      var t = ini + (x - M.X0) / (M.W - M.X0 - 1) * D, folga = D / (M.W - M.X0) * 4, tr = null;
+      M.B.trechos.forEach(function (s) {   // perto de um trecho curtinho, é ele que a pessoa quis tocar
+        if (s.est === "nd" || s.fim < t - folga || s.ini > t + folga) return;
+        if (!tr || (s.fim - s.ini) < (tr.fim - tr.ini)) tr = s;
+      });
+      if (!tr) { out.innerHTML = rot + "sem registro nessa hora."; return; }
+      out.innerHTML = '<i class="q" style="background:' + REDE_COR[tr.est] + '"></i> <b>' + REDE_ORIGEM[tr.est] + '</b> por ' + redeDur_(tr.fim - tr.ini) + ', de ' + redeDmh_(tr.ini) + ' a ' + redeDmh_(tr.fim) + '.' + redeVerDia_(dia, h);
+      return;
+    }
+    var c = M.conta[dia + "_" + h] || { baixa: 0, alta: 0 }, n = c.baixa + c.alta;
+    var tem = n || redeTemCobertura_(M.B.cobA, ini + h * 3600000, ini + (h + 1) * 3600000);
+    out.innerHTML = rot + h + "h às " + (h + 1) + "h: " + (n ? "<b>" + pluralRel_(n, "alarme", "alarmes") + "</b> (" + [c.baixa ? c.baixa + " baixa" : "", c.alta ? c.alta + " alta" : ""].filter(Boolean).join(", ") + ")." + redeVerDia_(dia, h) : (tem ? "nenhum alarme de tensão." : "sem registro nessa hora."));
+  }
+  function redeVerDia_(dia, h) { return ' <button type="button" class="rd-link" data-rd-dia="' + dia + '" data-rd-hora="' + h + '">Ver registros</button>'; }
+
+  // ---- gráfico: tensão de cada alarme ----
+  function redeDispersao_(P, R) {
+    var cv = document.getElementById("rd-disp");
+    if (!cv || !cv.clientWidth) return;
+    var W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(3, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    var c = cv.getContext("2d");
+    c.scale(dpr, dpr);
+    c.clearRect(0, 0, W, H);
+    var pts = [], D = REDE_DIA_MS;
+    R.al.forEach(function (r) {
+      if ((r.k !== "baixa" && r.k !== "alta") || r.semTensao) return;
+      pts.push({ r: r, v: r.k === "baixa" ? r.min : r.max });
+    });
+    var vMin = 300, vMax = 440;
+    pts.forEach(function (p) { if (p.v < vMin) vMin = p.v; if (p.v > vMax) vMax = p.v; });
+    vMin = Math.floor((vMin - 8) / 20) * 20; vMax = Math.ceil((vMax + 6) / 20) * 20;
+    var L = 30, Rg = 30, T = 8, Bx = H - 22;
+    var X = function (t) { return L + (t - P.ini) / (P.fim - P.ini) * (W - L - Rg); }, Y = function (v) { return Bx - (v - vMin) / (vMax - vMin) * (Bx - T); };
+    var fonte = "10px 'IBM Plex Mono', ui-monospace, monospace";
+    c.font = fonte;
+    // faixa boa da ANEEL
+    c.fillStyle = "rgba(0,168,136,.13)";
+    c.fillRect(L, Y(REDE_LIM.adqMax), W - L - Rg, Y(REDE_LIM.adqMin) - Y(REDE_LIM.adqMax));
+    c.textBaseline = "middle";
+    c.lineWidth = 1;
+    for (var v = Math.ceil(vMin / 50) * 50; v <= vMax; v += 50) {
+      c.strokeStyle = "rgba(140,190,220,.13)";
+      c.beginPath(); c.moveTo(L, Math.round(Y(v)) + 0.5); c.lineTo(W - Rg, Math.round(Y(v)) + 0.5); c.stroke();
+      c.fillStyle = "#93A9B8"; c.textAlign = "right"; c.fillText(v, L - 6, Y(v));
+    }
+    // dias no eixo de baixo
+    var nd = Math.round((P.fim - P.ini) / D), passo = [1, 2, 3, 5, 7, 10, 14, 30, 60, 90, 180, 365].filter(function (p) { return nd / p * 42 <= W - L - Rg; })[0] || 365;
+    c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillStyle = "#93A9B8";
+    for (var i = 0; i < nd; i += passo) {
+      var x = X(P.ini + i * D);
+      if (x + 14 > W) break;
+      c.fillText(redeDm_(P.ini + i * D), Math.max(x, 16), H - 6);
+    }
+    // pontos (o anel escuro separa os que se encostam)
+    redePontos = pts.map(function (p) { return { x: X(p.r.t), y: Y(p.v), r: p.r, v: p.v }; });
+    var raio = pts.length > 900 ? 2.6 : 3.6;
+    redePontos.forEach(function (p) {
+      c.beginPath(); c.arc(p.x, p.y, raio, 0, 7);
+      if (p.r.meia) { c.fillStyle = "#101F2B"; c.fill(); c.lineWidth = 1.4; c.strokeStyle = "#93A9B8"; c.stroke(); return; }
+      c.fillStyle = REDE_COR[p.r.k]; c.fill();
+      c.lineWidth = 1; c.strokeStyle = "#101F2B"; c.stroke();
+    });
+    // limites: linha tracejada fininha, por cima dos pontos, com o número na ponta
+    [REDE_LIM.critMax, REDE_LIM.nominal, REDE_LIM.critMin].forEach(function (v) {
+      var y = Math.round(Y(v)) + 0.5;
+      c.setLineDash([6, 4]); c.lineWidth = 1.2; c.strokeStyle = "rgba(200,216,226,.6)";
+      c.beginPath(); c.moveTo(L, y); c.lineTo(W - Rg, y); c.stroke(); c.setLineDash([]);
+      c.fillStyle = "#E8F1F6"; c.textAlign = "left"; c.textBaseline = "middle"; c.fillText(v, W - Rg + 5, y);
+    });
+  }
+  function redeLerPonto_(ev) {
+    var cv = document.getElementById("rd-disp"), out = document.getElementById("rd-leitor-disp");
+    if (!cv || !out || !redePontos.length) return;
+    var b = cv.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top, perto = null, dist = 26 * 26;
+    redePontos.forEach(function (p) {
+      var d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y);
+      if (d < dist) { dist = d; perto = p; }
+    });
+    if (!perto) return;
+    var r = perto.r, m = document.getElementById("rd-mira");
+    if (!m) { m = document.createElement("span"); m.id = "rd-mira"; cv.parentNode.appendChild(m); }
+    m.style.left = (cv.offsetLeft + perto.x) + "px"; m.style.top = (cv.offsetTop + perto.y) + "px";
+    out.innerHTML = redeSinal_(r) + ' <b>' + redeDmh_(r.t) + '</b> · ' + escapeHtml(r.nome) + ' · ' + redeV_(r) +
+      ' <button type="button" class="rd-link" data-rd-reg="' + r.n + '">Abrir</button>';
+  }
+
+  // ---- Quedas ----
+  function redeQuedasHtml_(R) {
+    var grupos = { todas: R.quedas.length, gerador: 0, sem: 0, rapida: 0, nada: 0 };
+    R.quedas.forEach(function (q) { grupos[REDE_EFEITO[q.efeito].grupo]++; });
+    if (!R.quedas.length) return '<div class="rd-vazio"><b>Nenhuma queda registrada nesse período.</b><span>As quedas vêm do <b>Event log</b>. Se só o Alarm log foi importado, falta trazer o outro.</span></div>';
+    if (!grupos[redeTela.quedas]) redeTela.quedas = "todas";
+    var html = '<div class="rd-chips">' + [["todas", "Todas"], ["gerador", "Gerador assumiu"], ["sem", "Gerador não entrou"], ["rapida", "Voltou rápido"], ["nada", "Sem efeito na fazenda"]].map(function (x) {
+      return grupos[x[0]] ? '<button type="button" data-rd-quedas="' + x[0] + '" aria-pressed="' + (redeTela.quedas === x[0]) + '">' + x[1] + ' <b>' + grupos[x[0]] + '</b></button>' : "";
+    }).join("") + '</div>';
+    var L = R.quedas.filter(function (q) { return redeTela.quedas === "todas" || REDE_EFEITO[q.efeito].grupo === redeTela.quedas; }).reverse(), dia = "";
+    html += '<div class="rd-lista">';
+    L.slice(0, redeTela.limite).forEach(function (q) {
+      var d = redeDia_(q.t), e = REDE_EFEITO[q.efeito];
+      if (d !== dia) {
+        dia = d;
+        var doDia = L.filter(function (x) { return redeDia_(x.t) === d; });
+        html += '<div class="rd-dia"><b>' + redeDm_(q.t) + '</b> ' + redeSem_(q.t) + '<span>' + pluralRel_(doDia.length, "queda", "quedas") + '</span></div>';
+      }
+      html += '<button type="button" class="rd-queda" style="--c:' + e.cor + '" data-rd-queda="' + q.n + '">' +
+        '<span class="rd-queda-h">' + redeHoraMs_(q.t).slice(0, 8) + '</span>' +
+        '<span class="rd-queda-d">' + (q.aberta ? "&gt; " : "") + redeDur_(q.dur) + '</span>' +
+        '<span class="rd-queda-t">' + e.ic + ' ' + redeEfeitoTxt_(q) + '</span>' +
+        '<span class="rd-queda-s">' + redePiorTxt_(q) + (q.meia ? ' · <em>fase pela metade</em>' : '') + '</span></button>';
+    });
+    html += '</div>';
+    if (L.length > redeTela.limite) html += '<button type="button" class="rd-mais" data-rd-acao="mais">Mostrar mais ' + Math.min(60, L.length - redeTela.limite) + '</button>';
+    return html;
+  }
+
+  // ---- Registros ----
+  var REDE_FILTROS = [
+    ["principais", "Principais", function (r) { return r.k !== "ack" && r.k !== "fimal" && !r.osc; }],
+    ["baixa", "Tensão baixa", function (r) { return r.k === "baixa"; }],
+    ["alta", "Tensão alta", function (r) { return r.k === "alta"; }],
+    ["meia", "Fase pela metade", function (r) { return r.tipo === "a" && r.meia; }],
+    ["quedas", "Quedas e voltas", function (r) { return r.k === "queda" || (r.k === "ok" && !r.osc); }],
+    ["disj", "Disjuntores", function (r) { return r.k === "mb" || r.k === "tb"; }],
+    ["ordens", "Ordens e modos", function (r) { return r.k === "prog" || r.k === "modo"; }],
+    ["tudo", "Tudo", function () { return true; }]
+  ];
+  function redeRegistrosHtml_(B, P) {
+    var noLugar = B.regs.filter(function (r) {
+      if (r.t < P.ini || r.t >= P.fim) return false;
+      if (redeTela.dia && r.dia !== redeTela.dia) return false;
+      return !(redeTela.dia && redeTela.hora !== null && new Date(r.t).getUTCHours() !== redeTela.hora);
+    });
+    var F = REDE_FILTROS.filter(function (f) { return f[0] === redeTela.filtro; })[0] || REDE_FILTROS[0];
+    var html = '';
+    if (redeTela.dia) {
+      html += '<div class="rd-recorte"><span>📅 Só <b>' + redeDm_(redeDeIso_(redeTela.dia + "T00:00:00")) + (redeTela.hora !== null ? ", das " + redeTela.hora + "h às " + (redeTela.hora + 1) + "h" : "") + '</b></span>' +
+        (redeTela.hora !== null ? '<button type="button" class="rd-link" data-rd-dia="' + redeTela.dia + '">Dia inteiro</button>' : '') +
+        '<button type="button" class="rd-link" data-rd-dia="">Tirar</button></div>';
+    }
+    html += '<div class="rd-chips">' + REDE_FILTROS.map(function (f) {
+      var n = noLugar.filter(f[2]).length;
+      return n || f[0] === F[0] ? '<button type="button" data-rd-filtro="' + f[0] + '" aria-pressed="' + (f[0] === F[0]) + '">' + f[1] + ' <b>' + n.toLocaleString("pt-BR") + '</b></button>' : "";
+    }).join("") + '</div>';
+    var L = noLugar.filter(F[2]).reverse(), dia = "";
+    if (!L.length) return html + '<div class="rd-vazio"><b>Nada nesse filtro.</b></div>';
+    html += '<div class="rd-lista rd-console"><div class="rd-console-cab"><span>hora</span><span>tensão nas 3 fases (V)</span></div>';
+    L.slice(0, redeTela.limite).forEach(function (r) {
+      if (r.dia !== dia) { dia = r.dia; html += '<div class="rd-dia"><b>' + redeDm_(r.t) + '</b> ' + redeSem_(r.t) + '</div>'; }
+      html += '<button type="button" class="rd-reg" data-rd-reg="' + r.n + '"><span class="rd-reg-h">' + r.h.slice(0, 8) + '</span>'  + redeSinal_(r) +
+        '<span class="rd-reg-n">' + escapeHtml(r.nome) + '</span><span class="rd-reg-v">' + (r.tipo === "a" || r.k === "queda" || r.k === "ok" ? r.u.join(" ") : "") + '</span></button>';
+    });
+    html += '</div>';
+    if (L.length > redeTela.limite) html += '<button type="button" class="rd-mais" data-rd-acao="mais">Mostrar mais ' + Math.min(60, L.length - redeTela.limite) + ' de ' + (L.length - redeTela.limite).toLocaleString("pt-BR") + '</button>';
+    return html;
+  }
+
+  // ---------- janela de detalhe ----------
+  function redeAbrirJanela_(html) {
+    document.getElementById("rede-detalhe").innerHTML = html;
+    var o = document.getElementById("modal-rede-detalhe-overlay");
+    o.classList.add("active");
+    o.querySelector(".modal-box").scrollTop = 0;
+  }
+  function redeReguaHtml_(rotulo, v) {   // onde a tensão ficou em relação às faixas da ANEEL
+    var a = 150, b = 460, p = function (x) { return (Math.max(a, Math.min(b, x)) - a) / (b - a) * 100; }, f = redeFaixa_(v);
+    var zona = function (de, ate, cls) { return '<span class="' + cls + '" style="left:' + p(de).toFixed(2) + '%;width:' + (p(ate) - p(de)).toFixed(2) + '%"></span>'; };
+    return '<div class="rd-regua"><span class="rd-regua-r">' + rotulo + '</span><div class="rd-regua-b">' +
+      zona(a, REDE_LIM.critMin, "ruim") + zona(REDE_LIM.critMin, REDE_LIM.adqMin, "medio") + zona(REDE_LIM.adqMin, REDE_LIM.adqMax, "bom") + zona(REDE_LIM.adqMax, REDE_LIM.critMax, "medio") + zona(REDE_LIM.critMax, b, "ruim") +
+      '<b style="left:' + p(v).toFixed(2) + '%"></b></div><span class="rd-regua-v"><b>' + v + '</b> V</span><span class="rd-regua-f">' + (v < REDE_LIM.semTensao ? "sem tensão" : { critica: "crítica", precaria: "precária", adequada: "boa" }[f]) + '</span></div>';
+  }
+  function redeCampo_(rotulo, valor) { return '<div><span>' + rotulo + '</span><b>' + valor + '</b></div>'; }
+  function redeMedidasHtml_(r) {
+    var tri = function (l, un) { return l.join(" / ") + " " + un; };
+    return redeReguaHtml_("L1-L2", r.u[0]) + redeReguaHtml_("L2-L3", r.u[1]) + redeReguaHtml_("L3-L1", r.u[2]) +
+      '<div class="rd-campos">' + redeCampo_("Corrente da rede", tri(r.i, "A")) + redeCampo_("Potência", numGer_(r.p, 0) + " kW") + redeCampo_("Reativa", numGer_(r.q, 0) + " kvar") +
+      redeCampo_("Fator de potência", r.pf ? numGer_(r.pf / 100, 2, true) : "—") + redeCampo_("Frequência", r.f ? numGer_(r.f / 100, 2, true) + " Hz" : "—") +
+      redeCampo_("Barramento do gerador", Math.max(r.b[0], r.b[1], r.b[2]) ? tri(r.b, "V") : "desligado") + '</div>';
+  }
+  var REDE_EXPLICA = {
+    baixa: "A tensão da rede passou do limite de baixo do controlador (por volta de 350 V).",
+    alta: "A tensão da rede passou do limite de cima do controlador (por volta de 410 V).",
+    queda: "O controlador considerou a rede fora do limite e mandou desligar da concessionária.",
+    ok: "A rede voltou pra dentro do limite.",
+    mb: "MB é o disjuntor que liga a fazenda na concessionária.",
+    tb: "TB é o disjuntor que liga a fazenda no gerador.",
+    prog: "Ordem de partida ou parada que chega no controlador, como a do horário programado.",
+    ack: "O alarme foi reconhecido (o próprio controlador faz isso).",
+    fimal: "A medida voltou ao normal e o alarme fechou."
+  };
+  function abrirRegistroRede_(n) {
+    var r = redeDados_().regs[n];
+    if (!r) return;
+    var prova = redeDados_().prova, ex = r.meia ? "Uma leitura inteira e duas pela metade. " +
+      (r.carga === "falta" ? "A corrente também sumiu numa fase: pode ter faltado fase de verdade." :
+        r.carga === "igual" ? "Mas a corrente está igual nas três fases, então a rede estava inteira: aponta defeito na medição da L1 no AGC." :
+        prova.igual && !prova.falta ? "Quando isso aconteceu com a fazenda ligada, a corrente continuou igual nas três fases: aponta defeito na medição da L1 no AGC, e não falta de fase." :
+        "Pode ser falta de fase na rede ou defeito na medição da L1 no AGC.") :
+      (r.osc ? "A tensão encostou no limite e voltou antes de o controlador considerar queda." : REDE_EXPLICA[r.k] || "");
+    redeAbrirJanela_('<div class="rd-kicker">' + redeSinal_(r) + (r.tipo === "a" ? "ALARME" : "EVENTO") + ' · ' + escapeHtml(r.txt) + (r.canal ? ' · canal ' + r.canal : '') + '</div>' +
+      '<div class="rd-titulo">' + escapeHtml(r.nome) + '</div>' +
+      '<div class="rd-sub">' + fmtDate(r.dia) + ' ' + redeSem_(r.t) + ', ' + r.h.replace(".", ",") + (r.durou ? ' · durou <b>' + redeDur_(r.durou) + '</b>' : '') + '</div>' +
+      (ex ? '<p class="rd-explica">' + ex + '</p>' : '') + redeMedidasHtml_(r) +
+      (r.tipo === "a" && r.val ? '<div class="rd-nota">Valor do alarme: ' + numGer_(r.val, 1) + '% do normal.</div>' : ''));
+  }
+  // A queda passo a passo, com o tempo contado desde o começo dela
+  function abrirQuedaRede_(n) {
+    var B = redeDados_(), q = B.quedas[n];
+    if (!q) return;
+    var prox = B.quedas[n + 1], ate = q.fimSeq + 15000;
+    if (prox && prox.t < ate) ate = Math.max(q.fim, prox.t - 1);
+    var passos = [];
+    for (var i = redeIndice_(B.regs, q.t); i < B.regs.length && B.regs[i].t <= ate; i++) if (B.regs[i].tipo === "e") passos.push(B.regs[i]);
+    var e = REDE_EFEITO[q.efeito];
+    redeAbrirJanela_('<div class="rd-kicker"><i class="q" style="background:' + e.cor + '"></i>QUEDA DA REDE</div>' +
+      '<div class="rd-titulo">' + (q.aberta ? "Mais de " : "") + redeDur_(q.dur) + '</div>' +
+      '<div class="rd-sub">' + fmtDate(redeDia_(q.t)) + ' ' + redeSem_(q.t) + ', ' + redeHoraMs_(q.t).slice(0, 8) + ' · ' + redePiorTxt_(q) + '</div>' +
+      '<p class="rd-explica" style="--c:' + e.cor + '">' + e.ic + ' ' + redeEfeitoTxt_(q) + '.' + (q.meia ? ' Teve leitura com uma fase pela metade: pode ter sido a medição da L1 no AGC, e não a rede.' : '') + '</p>' +
+      '<h4>Passo a passo</h4><ol class="rd-seq">' + passos.slice(0, 40).map(function (r) {
+        return '<li><span>+' + redeDur_(r.t - q.t) + '</span>' + redeSinal_(r) + '<span>' + escapeHtml(r.nome) + '<small>' + r.h.slice(0, 8) + ' · ' + redeV_(r) + (Math.max(r.i[0], r.i[1], r.i[2]) ? ' · ' + Math.max(r.i[0], r.i[1], r.i[2]) + ' A' : '') + '</small></span></li>';
+      }).join("") + '</ol><h4>Medidas na hora que caiu</h4>' + redeMedidasHtml_(q.rec));
+  }
+  function fecharDetalheRede_() {
+    document.getElementById("modal-rede-detalhe-overlay").classList.remove("active");
+    if (document.getElementById("gerador-content").getAttribute("data-rd") !== redeChave_()) redeMudou_();
+  }
+
+  // ---------- importar ----------
+  var redeImportando = null;   // leituras do arquivo escolhido, esperando salvar
+  function abrirImportarRede_() {
+    redeImportando = null;
+    document.getElementById("rede-importar-resultado").innerHTML = "";
+    document.getElementById("btn-rede-salvar").style.display = "none";
+    document.getElementById("btn-rede-arquivo").disabled = false;
+    document.getElementById("modal-rede-importar-overlay").classList.add("active");
+    iniciarListenerRede_();
+  }
+  function fecharImportarRede_() {
+    document.getElementById("modal-rede-importar-overlay").classList.remove("active");
+    redeImportando = null;
+    redeMudou_();
+  }
+  function redeArquivosEscolhidos_(files) {
+    var lista = Array.prototype.slice.call(files || []), out = document.getElementById("rede-importar-resultado"), salvar = document.getElementById("btn-rede-salvar");
+    if (!lista.length) return;
+    out.innerHTML = '<div class="rd-nota">Lendo ' + pluralRel_(lista.length, "arquivo", "arquivos") + '...</div>';
+    salvar.style.display = "none";
+    redeImportando = null;
+    Promise.all(lista.map(function (f) {
+      return redeBytes_(f).then(function (buf) { return redeLerArquivo_(f.name, buf); })
+        .then(function (L) { return { nome: f.name, leituras: L }; }, function (err) { return { nome: f.name, erro: (err && err.message) || String(err) }; });
+    })).then(function (res) {
+      var leituras = [], html = "";
+      res.forEach(function (r) { if (r.leituras) leituras = leituras.concat(r.leituras); });
+      leituras.sort(function (a, b) { return (a.ini - b.ini) || (a.tipo < b.tipo ? -1 : 1); });
+      var N = redeNovos_(leituras);
+      leituras.forEach(function (L) {
+        html += '<div class="rd-lido"><b>' + (L.tipo === "a" ? "Alarmes" : "Eventos") + '</b><span>' + redeDmh_(L.ini) + ' até ' + redeDmh_(L.fim) + '</span>' +
+          '<em>' + (L.novos ? L.novos + ' novos' : 'nada novo') + (L.n - L.novos ? ' · ' + (L.n - L.novos) + ' já tinha' : '') + '</em></div>';
+      });
+      res.forEach(function (r) { if (r.erro) html += '<div class="rd-lido ruim"><b>✕ ' + escapeHtml(r.nome) + '</b><span>' + escapeHtml(r.erro) + '</span></div>'; });
+      // buraco que vai ficar no log de eventos
+      if (N.novos) {
+        var antes = redeCobertura_(redeLeituras, "e"), depois = redeCobertura_(redeLeituras.concat(leituras), "e");
+        depois.forEach(function (c, i) {
+          if (!i) return;
+          var a = depois[i - 1].fim;
+          if (antes.some(function (x, k) { return k && antes[k - 1].fim === a && x.ini === c.ini; })) return;   // esse já existia
+          html += '<div class="rd-nota">⚠️ Fica sem eventos de ' + redeDmh_(a) + ' a ' + redeDmh_(c.ini) + ': o controlador já tinha apagado.</div>';
+        });
+        salvar.textContent = "Salvar " + pluralRel_(N.novos, "registro novo", "registros novos").replace(/^\d+/, N.novos.toLocaleString("pt-BR"));
+        salvar.disabled = false;
+        salvar.style.display = "";
+        redeImportando = leituras;
+      } else if (leituras.length) html += '<div class="rd-nota">✅ Esses registros já estão todos no app.</div>';
+      out.innerHTML = html;
+    }).catch(function (err) {
+      console.error("[rede] importar:", err);
+      out.innerHTML = '<div class="rd-lido ruim"><b>Não consegui ler</b><span>' + escapeHtml((err && err.message) || String(err)) + '</span></div>';
+    });
+  }
+  function redeBytes_(f) {
+    if (f.arrayBuffer) return f.arrayBuffer();
+    return new Promise(function (ok, erro) {
+      var l = new FileReader();
+      l.onload = function () { ok(l.result); };
+      l.onerror = function () { erro(new Error("não consegui abrir o arquivo")); };
+      l.readAsArrayBuffer(f);
+    });
+  }
+  function redeSalvarImportacao_() {
+    if (!redeImportando) return;
+    var btn = document.getElementById("btn-rede-salvar"), n = redeNovos_(redeImportando).novos, respondeu = false;
+    btn.disabled = true;
+    btn.textContent = "Salvando...";
+    // Sem internet o Firestore guarda no celular e manda depois: não fica esperando.
+    var escrita = redeGravar_(redeImportando).then(function () { respondeu = true; return "nuvem"; });
+    escrita.catch(function (err) {
+      console.error("[rede] erro ao salvar:", err);
+      if (respondeu === "local") avisarErroFirestore_(err);
+    });
+    Promise.race([escrita, new Promise(function (ok) { setTimeout(function () { if (!respondeu) respondeu = "local"; ok("local"); }, 2500); })]).then(function (onde) {
+      redeTela.aba = "painel";
+      redeTela.dia = ""; redeTela.hora = null;
+      geradorVista = "rede";
+      fecharImportarRede_();
+      showToast("⚡ " + pluralRel_(n, "registro salvo", "registros salvos").replace(/^\d+/, n.toLocaleString("pt-BR")) + (onde === "local" ? " neste aparelho. Sobe quando tiver internet." : "."));
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = "Tentar de novo";
+      document.getElementById("rede-importar-resultado").insertAdjacentHTML("beforeend", '<div class="rd-lido ruim"><b>Não salvou</b><span>' + escapeHtml(err && err.code ? motivoFirestore_(err) : (err && err.message) || String(err)) + '</span></div>');
+    });
+  }
+
+  // ---------- toques na tela ----------
+  function redeCliqueTela_(e) {
+    if (geradorVista !== "rede") return;
+    var b = e.target.closest ? e.target.closest("button, #rd-mapa, #rd-disp") : null;
+    if (!b) return;
+    if (b.id === "rd-mapa") { redeLerMapa_(e); return; }
+    if (b.id === "rd-disp") { redeLerPonto_(e); return; }
+    var v = function (n) { return b.getAttribute("data-rd-" + n); };
+    var troca = true;
+    if (v("reg") !== null) { abrirRegistroRede_(+v("reg")); return; }
+    if (v("queda") !== null) { abrirQuedaRede_(+v("queda")); return; }
+    if (v("acao") === "importar") { abrirImportarRede_(); return; }
+    if (v("acao") === "mais") redeTela.limite += 60;
+    else if (v("acao") === "maisDias") redeTela.limiteDias += 31;
+    else if (v("aba") !== null) { redeTela.aba = v("aba"); redeTela.limite = 60; if (redeTela.aba !== "registros") { redeTela.dia = ""; redeTela.hora = null; } }
+    else if (v("mapa") !== null) redeTela.mapa = v("mapa");
+    else if (v("quedas") !== null) { redeTela.quedas = v("quedas"); redeTela.limite = 60; }
+    else if (v("filtro") !== null) { redeTela.filtro = v("filtro"); redeTela.limite = 60; }
+    else if (v("dia") !== null) {
+      redeTela.dia = v("dia"); redeTela.hora = v("hora") === null ? null : +v("hora"); redeTela.limite = 60;
+      if (redeTela.aba !== "registros") { redeTela.aba = "registros"; redeTela.filtro = "principais"; }
+    } else if (v("ir") !== null) {
+      var p = v("ir").split(":");
+      redeTela.aba = p[0]; redeTela.limite = 60; redeTela.dia = ""; redeTela.hora = null;
+      if (p[0] === "quedas") redeTela.quedas = p[1]; else redeTela.filtro = p[1];
+    } else troca = false;
+    if (!troca) return;
+    var subir = v("aba") !== null || v("ir") !== null || (v("dia") !== null && v("dia"));
+    renderRede_();
+    if (subir) {   // lista nova começa do alto
+      var barra = document.querySelector("#gerador-content .rd-barra");
+      if (barra && barra.getBoundingClientRect().top < 0) barra.scrollIntoView({ block: "start" });
+    }
+  }
+  function ligarRede_() {
+    var c = document.getElementById("gerador-content"), tRedim = null, larg = window.innerWidth;
+    c.addEventListener("click", redeCliqueTela_);
+    c.addEventListener("change", function (e) {
+      if (e.target.id !== "rd-periodo") return;
+      redeTela.periodo = e.target.value; redeTela.limite = 60; redeTela.dia = ""; redeTela.hora = null;
+      renderRede_();
+    });
+    c.addEventListener("pointermove", function (e) {   // no computador, passar o mouse já mostra
+      if (e.pointerType !== "mouse" || geradorVista !== "rede" || !e.target.closest) return;
+      if (e.target.closest("#rd-mapa")) redeLerMapa_(e); else if (e.target.id === "rd-disp") redeLerPonto_(e);
+    });
+    window.addEventListener("resize", function () {
+      if (window.innerWidth === larg) return;   // a barra de endereço do celular subindo não conta
+      larg = window.innerWidth;
+      clearTimeout(tRedim);
+      tRedim = setTimeout(redeMudou_, 200);
+    });
+    document.getElementById("btn-close-rede-importar").addEventListener("click", fecharImportarRede_);
+    document.getElementById("modal-rede-importar-overlay").addEventListener("click", function (e) { if (e.target.id === "modal-rede-importar-overlay") fecharImportarRede_(); });
+    document.getElementById("btn-close-rede-detalhe").addEventListener("click", fecharDetalheRede_);
+    document.getElementById("modal-rede-detalhe-overlay").addEventListener("click", function (e) { if (e.target.id === "modal-rede-detalhe-overlay") fecharDetalheRede_(); });
+    document.getElementById("btn-rede-arquivo").addEventListener("click", function () { document.getElementById("rede-arquivo").click(); });
+    document.getElementById("rede-arquivo").addEventListener("change", function (e) {
+      redeArquivosEscolhidos_(e.target.files);
+      e.target.value = "";
+    });
+    document.getElementById("btn-rede-salvar").addEventListener("click", redeSalvarImportacao_);
+  }
+
+  // ---------- backup em Excel ----------
+  // Se ninguém abriu a tela ainda, busca os logs antes de montar o arquivo.
+  function redeEsperarDados_(ms) {
+    iniciarListenerRede_();
+    return new Promise(function (ok) {
+      var ini = Date.now();
+      (function ve() {
+        if (redeErro_ || (redeCarregou && (!redeMeta.cache || !navigator.onLine)) || Date.now() - ini > ms) return ok(redeCarregou && !redeErro_);
+        setTimeout(ve, 150);
+      })();
+    });
+  }
+  // ================= FIM REDE ELÉTRICA =================
 
   // ================= EQUIPAMENTOS: MANUTENÇÃO (v135) =================
   // Cadastro dos equipamentos (RTU das válvulas, bombas, filtros...) e, pra
@@ -11210,7 +12782,7 @@
       (temCorrecoes ? '<button class="photo-btn" id="btn-corrigir-bomb-2109" style="background:#8A5A44;margin-top:10px;">🛠️ Aplicar correções do bombeamento (backup de 21/09)</button>' : '') +
       '<div style="border-top:1px solid #E4DCC8;margin:14px 0 12px;"></div>' +
       '<div style="font-size:13px;font-weight:700;color:#241F1A;margin-bottom:4px;">💾 Backup completo em Excel</div>' +
-      '<div class="modal-sub" style="margin-bottom:8px;">Baixa um arquivo com uma aba pra cada parte do app (Ocorrências, Bombeamento, Rondas, Manutenção, Gerador, Notas, Pressão, Escala, Equipamentos) - tudo que está guardado no Firebase, pra você ter uma cópia fora do celular.</div>' +
+      '<div class="modal-sub" style="margin-bottom:8px;">Baixa um arquivo com uma aba pra cada parte do app (Ocorrências, Bombeamento, Rondas, Manutenção, Gerador, Notas, Pressão, Escala, Equipamentos, Logs da rede) - tudo que está guardado no Firebase, pra você ter uma cópia fora do celular.</div>' +
       '<button class="save-btn" id="btn-exportar-tudo-excel" style="background:#4C6B2F;margin-top:0;">📥 Baixar Backup em Excel</button>' +
       '<div id="exportar-tudo-result" style="font-size:11.5px;color:#6B6153;margin-top:6px;"></div>' +
       '<button class="photo-btn" id="btn-bloquear-rel" style="background:#8A8072;margin-top:14px;">🔒 Bloquear novamente</button>' +
@@ -16701,6 +18273,7 @@
     document.getElementById("btn-rel-ger-whatsapp").addEventListener("click", compartilharRelGeradorImagem_);
     document.getElementById("btn-rel-ger-pdf").addEventListener("click", gerarRelGeradorPDF_);
     document.getElementById("btn-rel-ger-texto").addEventListener("click", enviarRelGeradorTexto_);
+    try { ligarRede_(); } catch (errRede) { console.error("[rede] botões:", errRede); }   // (v143)
     // (v135) Equipamentos
     document.getElementById("btn-close-equip").addEventListener("click", fecharModalEquip_);
     document.getElementById("modal-equip-overlay").addEventListener("click", function (e) {
